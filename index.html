@@ -182,15 +182,15 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
           <span class="lbl" id="photoLbl">Fotografia</span>
           <div id="chooser">
             <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
-            <label class="drop" id="drop" for="photo">
+            <label class="drop" id="drop" for="photoFiles">
               <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
-              <strong>Escolher da galeria</strong>
-              <span>JPG, PNG ou WEBP</span>
+              <strong>Escolher fotografia</strong>
+              <span>Abre os Ficheiros: Imagens, Transferências... JPG, PNG ou WEBP</span>
             </label>
             <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
             <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
             <input class="vh" id="photoFiles" type="file">
-            <label class="link" id="filesBtn" for="photoFiles" style="margin-top:8px">Escolher dos Ficheiros</label>
+            <label class="link" id="filesBtn" for="photo" style="margin-top:8px">Galeria (pode falhar em alguns telemóveis)</label>
           </div>
           <div class="picked" id="picked" hidden>
             <img id="pimg" alt="Pré-visualização da fotografia escolhida">
@@ -198,7 +198,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
               <div class="fn" id="pname"></div>
               <div class="sz" id="psize"></div>
               <div class="acts">
-                <label class="link" for="photo">Trocar</label>
+                <label class="link" for="photoFiles">Trocar</label>
                 <button class="link danger" type="button" id="premove">Remover</button>
               </div>
             </div>
@@ -654,4 +654,5 @@ drawChips(); route(); loadProducts();
 </script>
 </body>
 </html>
+
 
