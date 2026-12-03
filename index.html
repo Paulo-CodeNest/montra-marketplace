@@ -1,547 +1,600 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Montra — Compra e venda</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5a3c">
+<title>Montra — Compra e venda na Beira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --green:#16845b;
-  --dark:#123c2d;
-  --bg:#f5f8f6;
-  --muted:#718078;
+:root{
+  --green:#0b5a3c; --green-2:#094a32; --tint:#e4f0e9;
+  --ink:#14201a; --muted:#5f6d65; --line:#dbe2dd; --bg:#f6f7f5; --white:#fff; --err:#b3261e;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:#17251e;
-}
-header {
-  background:white;
-  padding:18px 6%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #e8eee9;
-}
-.logo { font-size:25px; font-weight:800; color:var(--green); }
-header span { font-size:13px; color:var(--muted); }
-main { max-width:1100px; margin:auto; padding:28px 18px; }
-.hero {
-  background:var(--dark);
-  color:white;
-  padding:32px 24px;
-  border-radius:18px;
-}
-.hero h1 { margin:0 0 10px; font-size:30px; }
-.hero p { margin:0; color:#d6e9df; }
-.panel {
-  background:white;
-  padding:22px;
-  border-radius:15px;
-  margin-top:22px;
-  border:1px solid #e7eee9;
-}
-h2 { margin-top:0; font-size:21px; }
-input,select,textarea {
-  width:100%;
-  padding:13px;
-  margin:7px 0 14px;
-  border:1px solid #dce5df;
-  border-radius:9px;
-  font-size:15px;
-  background:white;
-}
-textarea { min-height:95px; resize:vertical; }
-label { font-size:13px; font-weight:bold; }
-button {
-  border:0;
-  background:var(--green);
-  color:white;
-  padding:13px 18px;
-  border-radius:9px;
-  font-weight:bold;
-  font-size:14px;
-  cursor:pointer;
-}
-button:disabled { opacity:.6; cursor:wait; }
-.search-row {
-  display:grid;
-  grid-template-columns:1fr 210px;
-  gap:10px;
-}
-.products {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:16px;
-  margin-top:18px;
-}
-.product {
-  background:white;
-  border:1px solid #e7eee9;
-  border-radius:13px;
-  overflow:hidden;
-}
-.product img {
-  width:100%;
-  height:175px;
-  object-fit:cover;
-  background:#edf2ee;
-}
-.product-info { padding:14px; }
-.product-info h3 { margin:0 0 8px; font-size:17px; }
-.price { font-weight:bold; color:var(--green); font-size:18px; }
-.meta { font-size:12px; color:var(--muted); margin-top:8px; }
-.contact {
-  display:inline-block;
-  margin-top:12px;
-  text-decoration:none;
-  background:#e8f5ed;
-  color:#17643f;
-  padding:10px 12px;
-  border-radius:8px;
-  font-size:13px;
-  font-weight:bold;
-}
-.notice {
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.5;
-}
-#message { font-size:14px; margin-top:12px; }
-.empty {
-  padding:25px;
-  text-align:center;
-  color:var(--muted);
-  background:white;
-  border-radius:12px;
-}
-#photoPreview {
-  margin:8px 0 16px;
-  font-size:13px;
-  color:var(--muted);
-}
-#photoPreview img {
-  display:block;
-  max-width:100%;
-  width:180px;
-  max-height:180px;
-  object-fit:cover;
-  border-radius:10px;
-  margin-top:10px;
-}
-footer {
-  text-align:center;
-  padding:28px;
-  color:var(--muted);
-  font-size:12px;
-}
-@media(max-width:600px) {
-  .search-row { grid-template-columns:1fr; }
-  .hero h1 { font-size:25px; }
-  header { padding:16px 5%; }
-}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);font-size:16px;line-height:1.5;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #2f9e6f;outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* Cabeçalho */
+.top{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--green);text-decoration:none}
+.logo svg{width:26px;height:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid transparent;background:var(--green);color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--green-2)}
+.btn:disabled{opacity:.65;cursor:progress}
+.btn.ghost{background:transparent;color:var(--green);border-color:var(--green)}
+.btn.ghost:hover{background:var(--tint)}
+.btn.sm{min-height:44px;padding:0 14px}
+
+/* Início */
+.hero{background:var(--green);color:#fff;padding:36px 0 30px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,7vw,52px);line-height:1.04;letter-spacing:-.03em;margin:0 0 8px;max-width:14ch}
+.hero p{margin:0 0 22px;color:#cfe4d9;max-width:44ch}
+.searchbox{display:flex;background:#fff;border-radius:10px;overflow:hidden;max-width:620px}
+.searchbox label{display:flex;align-items:center;padding-left:14px;color:var(--muted)}
+.searchbox input{flex:1;min-width:0;border:0;padding:0 14px 0 10px;min-height:52px;font-size:16px;background:transparent}
+.searchbox input:focus{outline:none}
+.searchbox:focus-within{outline:3px solid #7fd1ab}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 18px;margin:0 -18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:15px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 14px}
+.listhead h2{font-family:var(--display);font-size:22px;margin:0;letter-spacing:-.01em}
+.listhead span{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding-bottom:40px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{display:flex;flex-direction:column;min-width:0}
+.card-main{all:unset;box-sizing:border-box;display:block;cursor:pointer;border-radius:8px}
+.card-main:focus-visible{outline:3px solid #2f9e6f;outline-offset:3px}
+.thumb{aspect-ratio:4/5;width:100%;object-fit:cover;background:#e6ebe7;border-radius:8px;display:block}
+.card .price{font-family:var(--display);font-weight:700;font-size:19px;margin-top:9px}
+.card .name{font-size:15px;line-height:1.3;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:13px;color:var(--muted);line-height:1.35}
+.card .contact{margin-top:8px;font-size:14px;font-weight:600;color:var(--green);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.card .contact:hover{text-decoration:underline}
+.skel{aspect-ratio:4/5;border-radius:8px;background:#e6ebe7;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.state{grid-column:1/-1;padding:44px 8px;max-width:420px}
+.state h3{font-family:var(--display);font-size:22px;margin:0 0 6px}
+.state p{margin:0 0 16px;color:var(--muted)}
+
+/* Publicar */
+.pub{padding:22px 0 56px;max-width:600px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px}
+.pub h1{font-family:var(--display);font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 6px}
+.pub .lead{color:var(--muted);margin:0 0 24px}
+.field{margin-bottom:18px}
+.field>label,.field>.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.field .opt{font-weight:400;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #bfe0cf}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1.5px dashed #8fa89a;border-radius:10px;background:#fff;cursor:pointer;text-align:center;padding:16px;color:var(--muted)}
+.drop strong{color:var(--ink);font-size:16px}
+.drop .ic{width:28px;height:28px;color:var(--green)}
+.vh:focus-visible+.drop,.drop:hover{border-color:var(--green);background:var(--tint)}
+.picked{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.picked img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:#e6ebe7}
+.picked .info{min-width:0;flex:1}
+.picked .fn{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picked .sz{font-size:13px;color:var(--muted);margin-bottom:6px}
+.picked .acts{display:flex;gap:8px;flex-wrap:wrap}
+.link{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.link.danger{color:var(--err)}
+.fmsg{margin:0 0 16px;padding:12px 14px;border-radius:8px;font-size:15px;background:#fdecea;color:var(--err);border:1px solid #f4c7c3}
+.fmsg ul{margin:6px 0 0;padding-left:18px}
+.done{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:26px 20px}
+.done h2{font-family:var(--display);font-size:26px;margin:0 0 6px}
+.done p{color:var(--muted);margin:0 0 18px}
+.done .acts{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Detalhes */
+dialog{border:0;padding:0;border-radius:12px;width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(10,24,17,.55)}
+.dcl{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;place-items:center;cursor:pointer}
+.dimg{width:100%;max-height:52vh;object-fit:cover;display:block;background:#e6ebe7}
+.dbody{padding:18px 20px 22px}
+.dbody .price{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em}
+.dbody h2{font-size:19px;margin:2px 0 12px;font-weight:600}
+.dbody dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.dbody dt{color:var(--muted)}
+.dbody dd{margin:0}
+.dbody p{white-space:pre-wrap;margin:0 0 18px;overflow-wrap:anywhere}
+.dbody .btn{width:100%}
+
+footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
 
-<header>
-  <div class="logo">Montra.</div>
-  <span>Compra e venda na Beira</span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Montra, página inicial">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Montra
+    </a>
+    <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
+  </div>
 </header>
 
 <main>
+<!-- INÍCIO -->
+<div id="viewHome">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Compra e vende na Beira.</h1>
+      <p>Anúncios de pessoas e lojas da cidade. Grátis, sem comissões.</p>
+      <form class="searchbox" role="search" id="searchForm">
+        <label for="q"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Pesquisar</span></label>
+        <input id="q" type="search" placeholder="Pesquisar por nome ou descrição" autocomplete="off" enterkeyhint="search">
+      </form>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
+    <div class="listhead"><h2>Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
 
-<section class="hero">
-  <h1>O que procuras hoje?</h1>
-  <p>Descobre produtos ou anuncia aquilo que queres vender.</p>
-</section>
+<!-- PUBLICAR -->
+<div id="viewPub" hidden>
+  <div class="wrap pub">
+    <a class="back" href="#"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Voltar aos anúncios</a>
 
-<section class="panel">
-  <h2>Publicar um anúncio</h2>
-  <p class="notice">
-    Preenche os dados do produto. O anúncio será analisado antes de aparecer publicamente.
-  </p>
+    <div id="formArea">
+      <h1 id="pubTitle" tabindex="-1">Publicar anúncio</h1>
+      <p class="lead">Um anúncio novo é revisto antes de ficar visível para todos.</p>
 
-  <form id="productForm">
+      <form id="pform" novalidate>
+        <div id="ferr" class="fmsg" role="alert" hidden></div>
 
-    <label for="name">Nome do produto</label>
-    <input id="name" maxlength="100" required placeholder="Ex.: Televisor Samsung">
+        <div class="field">
+          <span class="lbl" id="photoLbl">Fotografia</span>
+          <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
+          <label class="drop" id="drop" for="photo">
+            <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+            <strong>Escolher fotografia</strong>
+            <span>JPG, PNG ou WEBP</span>
+          </label>
+          <div class="picked" id="picked" hidden>
+            <img id="pimg" alt="Pré-visualização da fotografia escolhida">
+            <div class="info">
+              <div class="fn" id="pname"></div>
+              <div class="sz" id="psize"></div>
+              <div class="acts">
+                <label class="link" for="photo">Trocar</label>
+                <button class="link danger" type="button" id="premove">Remover</button>
+              </div>
+            </div>
+          </div>
+          <div class="hint" id="photoHint" role="status" aria-live="polite">A imagem é reduzida automaticamente antes do envio.</div>
+        </div>
 
-    <label for="description">Descrição</label>
-    <textarea id="description" maxlength="1500" required placeholder="Descreve o produto..."></textarea>
+        <div class="field"><label for="name">Nome do produto</label>
+          <input id="name" maxlength="100" autocomplete="off" placeholder="Ex.: Televisor Samsung 43 polegadas"></div>
 
-    <label for="price">Preço (MZN)</label>
-    <input id="price" type="number" min="1" step="1" required placeholder="Ex.: 5000">
+        <div class="row">
+          <div class="field"><label for="price">Preço (MZN)</label>
+            <input id="price" type="number" inputmode="numeric" min="1" step="1" placeholder="5000"></div>
+          <div class="field"><label for="category">Categoria</label>
+            <select id="category"><option value="">Escolher</option></select></div>
+        </div>
 
-    <label for="category">Categoria</label>
-    <select id="category" required>
-      <option value="">Escolhe uma categoria</option>
-      <option>Eletrónica</option>
-      <option>Moda</option>
-      <option>Casa</option>
-      <option>Veículos</option>
-      <option>Imóveis</option>
-      <option>Serviços</option>
-      <option>Outros</option>
-    </select>
+        <div class="field"><label for="description">Descrição</label>
+          <textarea id="description" maxlength="1500" placeholder="Estado, tamanho, marca, zona da Beira..."></textarea></div>
 
-    <label for="seller">Nome do vendedor ou loja</label>
-    <input id="seller" maxlength="80" required placeholder="Nome da loja ou vendedor">
+        <div class="field"><label for="seller">Nome do vendedor ou loja</label>
+          <input id="seller" maxlength="80" autocomplete="name"></div>
 
-    <label for="whatsapp">Contacto comercial WhatsApp (opcional)</label>
-    <input id="whatsapp" type="tel" maxlength="20" placeholder="+258...">
+        <div class="field"><label for="whatsapp">WhatsApp <span class="opt">(opcional)</span></label>
+          <input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567">
+          <div class="hint">Os compradores podem contactar-te por aqui. Se não indicares, o anúncio fica sem contacto.</div></div>
 
-    <label for="photo">Fotografia do produto</label>
-    <input
-      id="photo"
-      name="photo"
-      type="file"
-      accept="image/jpeg,image/png,image/webp"
-      required
-    >
-
-    <div id="photoPreview" aria-live="polite">
-      Nenhuma fotografia selecionada.
+        <button class="btn" id="submit" type="submit" style="width:100%">Publicar anúncio</button>
+      </form>
     </div>
 
-    <p class="notice">
-      Formatos: JPG, PNG ou WEBP. Tamanho máximo: 5 MB.
-    </p>
-
-    <button id="submitBtn" type="submit">Enviar anúncio</button>
-    <div id="message" role="status" aria-live="polite"></div>
-
-  </form>
-</section>
-
-<section class="panel">
-  <h2>Anúncios disponíveis</h2>
-
-  <div class="search-row">
-    <input id="search" placeholder="Pesquisar produtos..." aria-label="Pesquisar produtos">
-
-    <select id="filter" aria-label="Filtrar por categoria">
-      <option value="">Todas as categorias</option>
-      <option>Eletrónica</option>
-      <option>Moda</option>
-      <option>Casa</option>
-      <option>Veículos</option>
-      <option>Imóveis</option>
-      <option>Serviços</option>
-      <option>Outros</option>
-    </select>
+    <div class="done" id="done" hidden>
+      <h2 tabindex="-1" id="doneTitle">Anúncio enviado</h2>
+      <p>Vamos rever o anúncio. Quando for aprovado, aparece automaticamente na página inicial.</p>
+      <div class="acts">
+        <a class="btn" href="#">Ver anúncios</a>
+        <button class="btn ghost" type="button" id="another">Publicar outro</button>
+      </div>
+    </div>
   </div>
-
-  <div id="products" class="products">
-    <div class="empty">A carregar anúncios...</div>
-  </div>
-</section>
-
+</div>
 </main>
 
-<footer>
-  Montra · Um espaço simples para comprar e vender.
-</footer>
+<dialog id="detail" aria-labelledby="dName"></dialog>
+
+<footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.</div></footer>
 
 <script>
+"use strict";
 const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
+const BUCKET = "product-images";
+const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
+const MAX_ORIGINAL = 15 * 1024 * 1024;   // ficheiro escolhido
+const MAX_SIDE = 1600;                   // lado maior após redução
+const OK_EXT = ["jpg","jpeg","png","webp"];
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
 
-const form = document.getElementById("productForm");
-const message = document.getElementById("message");
-const submitBtn = document.getElementById("submitBtn");
-const productsArea = document.getElementById("products");
-const photoInput = document.getElementById("photo");
-const photoPreview = document.getElementById("photoPreview");
+/* ---------- utilitários ---------- */
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+function icon(name) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(NS, "use");
+  u.setAttribute("href", "#i-" + name); s.appendChild(u);
+  return s;
+}
+const fold = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
+const mb = b => (b / 1048576).toFixed(2).replace(".", ",") + " MB";
+const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
 
-let selectedPhoto = null;
-let previewUrl = null;
-let allProducts = [];
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+function waLink(raw, productName) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 9) d = "258" + d;          // número local moçambicano
+  if (d.length < 11 || d.length > 14) return "";
+  const text = encodeURIComponent("Olá, vi o anúncio «" + productName + "» no Montra.");
+  return "https://wa.me/" + d + "?text=" + text;
+}
+function friendly(err) {
+  const m = String(err && (err.message || err) || "");
+  if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio por regras de segurança. Verifica as políticas do Supabase (Storage e tabela products).";
+  if (/anonymous/i.test(m)) return "O início de sessão anónimo não está ativo no Supabase.";
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return "Sem ligação à internet. Verifica a rede e tenta de novo.";
+  if (/payload too large|exceeded/i.test(m)) return "A imagem é demasiado grande para o servidor.";
+  return m || "Ocorreu um erro inesperado. Tenta de novo.";
 }
 
-function money(value) {
-  return Number(value).toLocaleString("pt-MZ") + " MT";
+/* ---------- estado ---------- */
+let all = [], loaded = false, loadFailed = false;
+let query = "", cat = "";
+
+/* ---------- categorias e chips ---------- */
+CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
+function drawChips() {
+  const box = $("chips"); box.replaceChildren();
+  ["Todas", ...CATEGORIES].forEach(c => {
+    const val = c === "Todas" ? "" : c;
+    box.append(h("button", {
+      class: "chip", type: "button", text: c, "aria-pressed": String(cat === val),
+      onclick: () => { cat = val; drawChips(); drawList(); }
+    }));
+  });
 }
 
-// Confirmar seleção da fotografia
-photoInput.addEventListener("change", () => {
-  const file = photoInput.files && photoInput.files[0];
-
-  selectedPhoto = null;
-
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
-  }
-
-  photoPreview.replaceChildren();
-
-  if (!file) {
-    photoPreview.textContent = "Nenhuma fotografia selecionada.";
-    return;
-  }
-
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp"
-  ];
-
-  if (!allowedTypes.includes(file.type)) {
-    photoInput.value = "";
-    photoPreview.textContent =
-      "Formato não suportado. Escolhe JPG, PNG ou WEBP.";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    photoInput.value = "";
-    photoPreview.textContent =
-      "A imagem ultrapassa o limite de 5 MB.";
-    return;
-  }
-
-  selectedPhoto = file;
-
-  const info = document.createElement("p");
-  info.textContent =
-    "Fotografia recebida: " + file.name +
-    " (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
-
-  const image = document.createElement("img");
-  previewUrl = URL.createObjectURL(file);
-  image.src = previewUrl;
-  image.alt = "Pré-visualização da fotografia selecionada";
-
-  photoPreview.append(info, image);
-});
-
-// Carregar anúncios aprovados
+/* ---------- lista ---------- */
 async function loadProducts() {
-  productsArea.innerHTML =
-    '<div class="empty">A carregar anúncios...</div>';
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    productsArea.innerHTML =
-      '<div class="empty">Não foi possível carregar os anúncios. Tenta novamente.</div>';
-    return;
-  }
-
-  allProducts = data || [];
-  renderProducts();
+  loadFailed = false; drawList();
+  const { data, error } = await db.from("products")
+    .select("id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
+    .eq("status", "approved").order("created_at", { ascending: false }).limit(200);
+  if (error) { console.error(error); loadFailed = true; loaded = true; }
+  else { all = data || []; loaded = true; }
+  drawList();
 }
 
-// Mostrar e filtrar anúncios
-function renderProducts() {
-  const query = document.getElementById("search")
-    .value.toLowerCase().trim();
+function drawList() {
+  const grid = $("grid"); grid.replaceChildren();
+  const count = $("count");
 
-  const category = document.getElementById("filter").value;
-
-  const filtered = allProducts.filter(p =>
-    (p.name + " " + p.description)
-      .toLowerCase().includes(query) &&
-    (!category || p.category === category)
-  );
-
-  if (!filtered.length) {
-    productsArea.innerHTML =
-      '<div class="empty">Ainda não há anúncios nesta pesquisa.</div>';
+  if (!loaded) {
+    count.textContent = "";
+    for (let i = 0; i < 4; i++) grid.append(h("div", { class: "skel", "aria-hidden": "true" }));
     return;
   }
+  if (loadFailed) {
+    count.textContent = "";
+    grid.append(h("div", { class: "state" },
+      h("h3", { text: "Não foi possível carregar os anúncios" }),
+      h("p", { text: "Verifica a ligação à internet e tenta de novo." }),
+      h("button", { class: "btn", type: "button", text: "Tentar de novo", onclick: loadProducts })));
+    return;
+  }
+  if (!all.length) {
+    count.textContent = "";
+    grid.append(h("div", { class: "state" },
+      h("h3", { text: "Ainda não há anúncios" }),
+      h("p", { text: "Os anúncios aprovados aparecem aqui. Publica o primeiro." }),
+      h("a", { class: "btn", href: "#anunciar", text: "Publicar anúncio" })));
+    return;
+  }
+  const q = fold(query).trim();
+  const list = all.filter(p => (!cat || p.category === cat) && (!q || fold(p.name + " " + p.description).includes(q)));
+  count.textContent = list.length + (list.length === 1 ? " anúncio" : " anúncios");
 
-  productsArea.innerHTML = filtered.map(p => {
-    const digits = String(p.whatsapp || "").replace(/\D/g, "");
-
-    const contact = digits
-      ? `<a class="contact" href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer">Contactar vendedor</a>`
-      : "";
-
-    return `
-      <article class="product">
-        <img
-          src="${escapeHTML(p.image_url)}"
-          alt="${escapeHTML(p.name)}"
-          loading="lazy"
-        >
-        <div class="product-info">
-          <h3>${escapeHTML(p.name)}</h3>
-          <div class="price">${money(p.price_mzn)}</div>
-          <p>${escapeHTML(p.description)}</p>
-          <div class="meta">
-            ${escapeHTML(p.category)} · ${escapeHTML(p.seller_name)}
-          </div>
-          ${contact}
-        </div>
-      </article>
-    `;
-  }).join("");
+  if (!list.length) {
+    grid.append(h("div", { class: "state" },
+      h("h3", { text: "Nenhum resultado" }),
+      h("p", { text: "Tenta outra palavra ou outra categoria." }),
+      h("button", { class: "btn ghost", type: "button", text: "Limpar filtros", onclick: () => {
+        query = ""; cat = ""; $("q").value = ""; drawChips(); drawList();
+      } })));
+    return;
+  }
+  list.forEach(p => grid.append(card(p)));
 }
 
-// Enviar anúncio
-form.addEventListener("submit", async event => {
-  event.preventDefault();
+function card(p) {
+  const wa = waLink(p.whatsapp, p.name);
+  return h("article", { class: "card" },
+    h("button", { class: "card-main", type: "button", onclick: () => openDetail(p), "aria-label": p.name + ", " + money(p.price_mzn) + ". Ver detalhes" },
+      h("img", { class: "thumb", src: safeUrl(p.image_url), alt: "", loading: "lazy", decoding: "async" }),
+      h("div", { class: "price", text: money(p.price_mzn) }),
+      h("div", { class: "name", text: p.name }),
+      h("div", { class: "meta", text: p.category }),
+      h("div", { class: "meta", text: p.seller_name })),
+    wa && h("a", { class: "contact", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"));
+}
 
-  message.textContent = "";
-  submitBtn.disabled = true;
-  submitBtn.textContent = "A enviar...";
+/* ---------- detalhes ---------- */
+function openDetail(p) {
+  const d = $("detail"), wa = waLink(p.whatsapp, p.name);
+  d.replaceChildren(
+    h("button", { class: "dcl", type: "button", "aria-label": "Fechar", onclick: () => d.close() }, icon("close")),
+    h("img", { class: "dimg", src: safeUrl(p.image_url), alt: p.name }),
+    h("div", { class: "dbody" },
+      h("div", { class: "price", text: money(p.price_mzn) }),
+      h("h2", { id: "dName", text: p.name }),
+      h("dl", {},
+        h("dt", { text: "Categoria" }), h("dd", { text: p.category }),
+        h("dt", { text: "Vendedor" }), h("dd", { text: p.seller_name })),
+      h("p", { text: p.description }),
+      wa ? h("a", { class: "btn", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar no WhatsApp")
+         : h("div", { class: "hint", text: "O vendedor não indicou contacto." })));
+  d.showModal();
+}
+$("detail").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
+/* ---------- pesquisa ---------- */
+$("q").addEventListener("input", e => { query = e.target.value; drawList(); });
+$("searchForm").addEventListener("submit", e => { e.preventDefault(); $("q").blur(); });
+
+/* ---------- fotografia ---------- */
+let photo = null;      // { blob, name, size, url }
+let picking = 0;       // token para ignorar leituras antigas
+
+function photoHint(text, isErr) {
+  const el = $("photoHint");
+  el.textContent = text; el.style.color = isErr ? "var(--err)" : ""; 
+}
+
+function extOf(name) { return (String(name).split(".").pop() || "").toLowerCase(); }
+
+function decodeImage(file) {
+  if ("createImageBitmap" in window) {
+    return createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file));
+  }
+  return decodeViaTag(file);
+}
+function decodeViaTag(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    img.src = url;
+  });
+}
+
+async function prepare(file) {
+  const type = (file.type || "").toLowerCase(), ext = extOf(file.name);
+  if (/heic|heif/.test(type) || /^(heic|heif)$/.test(ext))
+    throw new Error("Formato HEIC não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+  // Alguns gestores de ficheiros Android entregam type vazio: aceitar pela extensão.
+  const typeOk = /^image\/(jpeg|png|webp)$/.test(type) || (!type && OK_EXT.includes(ext));
+  if (!typeOk) throw new Error("Formato não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+  if (!file.size) throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
+  if (file.size > MAX_ORIGINAL) throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 15 MB.");
+
+  let src;
+  try { src = await decodeImage(file); }
+  catch { throw new Error("Não foi possível abrir esta imagem. Tenta outra fotografia."); }
+
+  const w = src.width || src.naturalWidth, hgt = src.height || src.naturalHeight;
+  const k = Math.min(1, MAX_SIDE / Math.max(w, hgt));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hgt * k));
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  if (!blob) throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
+  return blob;
+}
+
+function clearPhoto() {
+  if (photo) URL.revokeObjectURL(photo.url);
+  photo = null; picking++;
+  $("picked").hidden = true; $("drop").hidden = false;
+  $("pimg").removeAttribute("src");
+}
+
+async function onPick() {
+  const input = $("photo");
+  const file = input.files && input.files[0];
+  if (!file) return;                     // cancelado: mantém a seleção anterior
+  const token = ++picking;
+  photoHint("A preparar fotografia...", false);
   try {
-    const name = document.getElementById("name").value.trim();
-    const description = document.getElementById("description").value.trim();
-    const price = Number(document.getElementById("price").value);
-    const category = document.getElementById("category").value;
-    const seller = document.getElementById("seller").value.trim();
-    const whatsapp = document.getElementById("whatsapp").value.trim();
-
-    const file = selectedPhoto;
-
-    if (!file || !photoInput.files || !photoInput.files[0]) {
-      throw new Error("Seleciona uma fotografia antes de enviar.");
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error("A fotografia deve ter no máximo 5 MB.");
-    }
-
-    if (!Number.isFinite(price) || price <= 0) {
-      throw new Error("Introduz um preço válido.");
-    }
-
-    // Obter ou criar sessão anónima
-    const { data: sessionData, error: sessionError } =
-      await db.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    let user = sessionData.session?.user;
-
-    if (!user) {
-      const { data, error } =
-        await db.auth.signInAnonymously();
-
-      if (error) throw error;
-      user = data.user;
-    }
-
-    if (!user) {
-      throw new Error("Não foi possível iniciar a sessão.");
-    }
-
-    // Preparar nome e pasta da imagem
-    const extension = file.type === "image/png"
-      ? "png"
-      : file.type === "image/webp"
-        ? "webp"
-        : "jpg";
-
-    const uniqueName =
-      typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : Date.now() + "-" + Math.random().toString(36).slice(2);
-
-    const uploadedPath =
-      `${user.id}/${uniqueName}.${extension}`;
-
-    // Enviar imagem para Storage
-    const { error: uploadError } = await db.storage
-      .from("product-images")
-      .upload(uploadedPath, file, {
-        contentType: file.type,
-        upsert: false
-      });
-
-    if (uploadError) throw uploadError;
-
-    // Obter URL pública da imagem
-    const { data: publicData } = db.storage
-      .from("product-images")
-      .getPublicUrl(uploadedPath);
-
-    // Guardar anúncio como pendente
-    const { error: insertError } = await db
-      .from("products")
-      .insert({
-        name: name,
-        description: description,
-        price_mzn: price,
-        category: category,
-        image_url: publicData.publicUrl,
-        seller_name: seller,
-        whatsapp: whatsapp || null,
-        status: "pending"
-      });
-
-    if (insertError) throw insertError;
-
-    form.reset();
-    selectedPhoto = null;
-
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
-    }
-
-    photoPreview.textContent =
-      "Nenhuma fotografia selecionada.";
-
-    message.style.color = "green";
-    message.textContent =
-      "Anúncio enviado! Ficará visível depois da aprovação.";
-
-  } catch (error) {
-    console.error("Erro no anúncio:", error);
-
-    message.style.color = "#b42318";
-    message.textContent =
-      error.message || "Ocorreu um erro. Tenta novamente.";
-
+    const blob = await prepare(file);
+    if (token !== picking) return;
+    if (photo) URL.revokeObjectURL(photo.url);
+    photo = { blob, name: file.name || "fotografia.jpg", size: blob.size, url: URL.createObjectURL(blob) };
+    $("pimg").src = photo.url;
+    $("pname").textContent = photo.name;
+    $("psize").textContent = mb(photo.size) + " depois de reduzida";
+    $("picked").hidden = false; $("drop").hidden = true;
+    photoHint("Fotografia pronta.", false);
+  } catch (err) {
+    if (token !== picking) return;
+    console.warn("Fotografia:", err);
+    photoHint(err.message, true);
   } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Enviar anúncio";
+    input.value = "";                    // permite escolher o mesmo ficheiro outra vez
+  }
+}
+$("photo").addEventListener("change", onPick);
+$("photo").addEventListener("input", onPick);
+$("premove").addEventListener("click", () => { clearPhoto(); photoHint("Fotografia removida. Escolhe outra.", false); $("photo").focus(); });
+
+/* ---------- rascunho (sobrevive se o Android recarregar a página) ---------- */
+const FIELDS = ["name", "price", "category", "description", "seller", "whatsapp"];
+function saveDraft() {
+  try { sessionStorage.setItem("montra-draft", JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem("montra-draft") || "null");
+    if (d) FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
+  } catch {}
+}
+function clearDraft() { try { sessionStorage.removeItem("montra-draft"); } catch {} }
+FIELDS.forEach(f => $(f).addEventListener("input", saveDraft));
+restoreDraft();
+
+/* ---------- publicação ---------- */
+function showErrors(list) {
+  const box = $("ferr"); box.replaceChildren();
+  if (!list.length) { box.hidden = true; return; }
+  box.append(list.length === 1 ? document.createTextNode(list[0])
+    : h("div", {}, "Corrige os seguintes pontos:", h("ul", {}, list.map(t => h("li", { text: t })))));
+  box.hidden = false;
+  box.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function validate() {
+  const e = [];
+  if (!photo) e.push("Escolhe uma fotografia do produto.");
+  if (!$("name").value.trim()) e.push("Indica o nome do produto.");
+  const price = Number($("price").value);
+  if (!Number.isFinite(price) || price < 1) e.push("Indica um preço válido em MZN.");
+  if (!CATEGORIES.includes($("category").value)) e.push("Escolhe uma categoria.");
+  if ($("description").value.trim().length < 10) e.push("Escreve uma descrição com pelo menos 10 caracteres.");
+  if (!$("seller").value.trim()) e.push("Indica o nome do vendedor ou da loja.");
+  const wa = $("whatsapp").value.trim();
+  if (wa && !waLink(wa, "x")) e.push("O número de WhatsApp parece inválido. Exemplo: 84 123 4567.");
+  return e;
+}
+
+async function ensureUser() {
+  const { data, error } = await db.auth.getSession();
+  if (error) throw error;
+  if (data.session && data.session.user) return data.session.user;
+  const r = await db.auth.signInAnonymously();
+  if (r.error) throw r.error;
+  if (!r.data.user) throw new Error("Não foi possível iniciar a sessão.");
+  return r.data.user;
+}
+
+$("pform").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const errors = validate(); showErrors(errors);
+  if (errors.length) return;
+
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "A enviar fotografia...";
+  let path = null;
+  try {
+    const user = await ensureUser();
+    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+    path = user.id + "/" + id + ".jpg";            // pasta própria: exigido pela política RLS
+
+    const up = await db.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg", upsert: false });
+    if (up.error) throw up.error;
+    const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
+
+    btn.textContent = "A guardar anúncio...";
+    const waRaw = $("whatsapp").value.trim();
+    const ins = await db.from("products").insert({
+      name: $("name").value.trim(),
+      description: $("description").value.trim(),
+      price_mzn: Number($("price").value),
+      category: $("category").value,
+      image_url: pub.publicUrl,
+      seller_name: $("seller").value.trim(),
+      whatsapp: waRaw || null,
+      status: "pending"                              // nunca "approved" a partir do site
+    });
+    if (ins.error) throw ins.error;
+
+    $("pform").reset(); clearPhoto(); clearDraft();
+    photoHint("A imagem é reduzida automaticamente antes do envio.", false);
+    $("formArea").hidden = true; $("done").hidden = false;
+    $("doneTitle").focus(); window.scrollTo(0, 0);
+  } catch (err) {
+    console.error("Erro ao publicar:", err);
+    if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});   // tenta limpar; ignora se a política não permitir
+    showErrors([friendly(err)]);
+  } finally {
+    btn.disabled = false; btn.textContent = "Publicar anúncio";
   }
 });
+$("another").addEventListener("click", () => { $("done").hidden = true; $("formArea").hidden = false; $("pubTitle").focus(); });
 
-// Pesquisa e filtros
-document.getElementById("search")
-  .addEventListener("input", renderProducts);
+/* ---------- navegação (#anunciar) ---------- */
+function route() {
+  const pub = location.hash === "#anunciar";
+  $("viewPub").hidden = !pub; $("viewHome").hidden = pub;
+  if ($("detail").open) $("detail").close();
+  if (pub) { $("done").hidden = true; $("formArea").hidden = false; }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
 
-document.getElementById("filter")
-  .addEventListener("change", renderProducts);
-
-// Inicializar
-loadProducts();
+drawChips(); route(); loadProducts();
 </script>
-
 </body>
 </html>
+
 
 
