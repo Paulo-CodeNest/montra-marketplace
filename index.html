@@ -189,6 +189,8 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
             </label>
             <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
             <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
+            <input class="vh" id="photoFiles" type="file">
+            <label class="link" id="filesBtn" for="photoFiles" style="margin-top:8px">Escolher dos Ficheiros</label>
           </div>
           <div class="picked" id="picked" hidden>
             <img id="pimg" alt="Pré-visualização da fotografia escolhida">
@@ -503,14 +505,16 @@ $("photo").addEventListener("change", onPick);
 $("photo").addEventListener("input", onPick);
 $("photoCam").addEventListener("change", onPick);
 $("photoCam").addEventListener("input", onPick);
-function pickedInput() { return [$("photo"), $("photoCam")].find(i => i.files && i.files[0]); }
+$("photoFiles").addEventListener("change", onPick);
+$("photoFiles").addEventListener("input", onPick);
+function pickedInput() { return [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]); }
 // Alguns navegadores Android não disparam "change": voltar a verificar quando a página recupera o foco.
 function recheck() { [300, 1200, 3000].forEach(t => setTimeout(() => { if (pickedInput()) onPick(); }, t)); }
 window.addEventListener("focus", recheck);
 window.addEventListener("pageshow", recheck);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
 // Marcar que o seletor foi aberto, para detetar se a página recarrega.
-["drop", "camBtn"].forEach(id => $(id).addEventListener("click", () => {
+["drop", "camBtn", "filesBtn"].forEach(id => $(id).addEventListener("click", () => {
   try { sessionStorage.setItem("montra-picking", "1"); } catch {}
 }));
 $("premove").addEventListener("click", () => { clearPhoto(); photoHint("Fotografia removida. Escolhe outra.", false); $("photo").focus(); });
@@ -636,7 +640,7 @@ drawChips(); route(); loadProducts();
   log("UA: " + ua);
   log("navegacao: " + ((performance.getEntriesByType("navigation")[0] || {}).type));
   log("supabase: " + (db ? "ok" : "NAO CARREGOU"));
-  ["photo", "photoCam"].forEach(id => ["click", "change", "input", "cancel"].forEach(t =>
+  ["photo", "photoCam", "photoFiles"].forEach(id => ["click", "change", "input", "cancel"].forEach(t =>
     $(id).addEventListener(t, () => {
       const f = $(id).files;
       log(id + " " + t + " ficheiros=" + (f ? f.length : 0) + (f && f[0] ? " " + f[0].name + " tipo=" + f[0].type + " bytes=" + f[0].size : ""));
@@ -650,3 +654,4 @@ drawChips(); route(); loadProducts();
 </script>
 </body>
 </html>
+
