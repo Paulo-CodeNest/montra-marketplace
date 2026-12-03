@@ -85,8 +85,14 @@ footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
       <label>Contacto WhatsApp (opcional)</label>
       <input id="whatsapp" type="tel" maxlength="20" placeholder="+258...">
 
-      <label>Fotografia do produto</label>
-      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <input
+        id="photo"
+        name="photo"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        required
+      >
 
       <p class="notice">Imagem JPG, PNG ou WEBP. Máximo de 5 MB.</p>
 
