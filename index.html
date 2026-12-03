@@ -175,16 +175,21 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
       <p class="lead">Um anúncio novo é revisto antes de ficar visível para todos.</p>
 
       <form id="pform" novalidate>
+        <div id="inapp" class="fmsg" hidden>Estás a usar um navegador dentro de outra aplicação. Escolher fotografias pode não funcionar aqui. Abre este endereço no Chrome.</div>
         <div id="ferr" class="fmsg" role="alert" hidden></div>
 
         <div class="field">
           <span class="lbl" id="photoLbl">Fotografia</span>
-          <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
-          <label class="drop" id="drop" for="photo">
-            <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
-            <strong>Escolher fotografia</strong>
-            <span>JPG, PNG ou WEBP</span>
-          </label>
+          <div id="chooser">
+            <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
+            <label class="drop" id="drop" for="photo">
+              <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+              <strong>Escolher da galeria</strong>
+              <span>JPG, PNG ou WEBP</span>
+            </label>
+            <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
+            <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
+          </div>
           <div class="picked" id="picked" hidden>
             <img id="pimg" alt="Pré-visualização da fotografia escolhida">
             <div class="info">
@@ -249,7 +254,10 @@ const MAX_ORIGINAL = 15 * 1024 * 1024;   // ficheiro escolhido
 const MAX_SIDE = 1600;                   // lado maior após redução
 const OK_EXT = ["jpg","jpeg","png","webp"];
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Se a biblioteca não carregar (rede lenta/bloqueada), o resto da página continua a funcionar.
+let db = null;
+try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+catch (e) { console.error("Supabase não carregou:", e); }
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 
@@ -315,6 +323,7 @@ function drawChips() {
 /* ---------- lista ---------- */
 async function loadProducts() {
   loadFailed = false; drawList();
+  if (!db) { loadFailed = true; loaded = true; drawList(); return; }
   const { data, error } = await db.from("products")
     .select("id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
     .eq("status", "approved").order("created_at", { ascending: false }).limit(200);
@@ -400,6 +409,7 @@ $("q").addEventListener("input", e => { query = e.target.value; drawList(); });
 $("searchForm").addEventListener("submit", e => { e.preventDefault(); $("q").blur(); });
 
 /* ---------- fotografia ---------- */
+let busy = false;
 let photo = null;      // { blob, name, size, url }
 let picking = 0;       // token para ignorar leituras antigas
 
@@ -456,14 +466,16 @@ async function prepare(file) {
 function clearPhoto() {
   if (photo) URL.revokeObjectURL(photo.url);
   photo = null; picking++;
-  $("picked").hidden = true; $("drop").hidden = false;
+  $("picked").hidden = true; $("chooser").hidden = false;
   $("pimg").removeAttribute("src");
 }
 
 async function onPick() {
-  const input = $("photo");
-  const file = input.files && input.files[0];
-  if (!file) return;                     // cancelado: mantém a seleção anterior
+  const input = pickedInput();
+  const file = input && input.files[0];
+  if (!file || busy) return;
+  busy = true;
+  try { sessionStorage.removeItem("montra-picking"); } catch {}                     // cancelado: mantém a seleção anterior
   const token = ++picking;
   photoHint("A preparar fotografia...", false);
   try {
@@ -474,18 +486,30 @@ async function onPick() {
     $("pimg").src = photo.url;
     $("pname").textContent = photo.name;
     $("psize").textContent = mb(photo.size) + " depois de reduzida";
-    $("picked").hidden = false; $("drop").hidden = true;
+    $("picked").hidden = false; $("chooser").hidden = true;
     photoHint("Fotografia pronta.", false);
   } catch (err) {
     if (token !== picking) return;
     console.warn("Fotografia:", err);
     photoHint(err.message, true);
   } finally {
-    input.value = "";                    // permite escolher o mesmo ficheiro outra vez
+    input.value = ""; busy = false;                    // permite escolher o mesmo ficheiro outra vez
   }
 }
 $("photo").addEventListener("change", onPick);
 $("photo").addEventListener("input", onPick);
+$("photoCam").addEventListener("change", onPick);
+$("photoCam").addEventListener("input", onPick);
+function pickedInput() { return [$("photo"), $("photoCam")].find(i => i.files && i.files[0]); }
+// Alguns navegadores Android não disparam "change": voltar a verificar quando a página recupera o foco.
+function recheck() { [300, 1200, 3000].forEach(t => setTimeout(() => { if (pickedInput()) onPick(); }, t)); }
+window.addEventListener("focus", recheck);
+window.addEventListener("pageshow", recheck);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+// Marcar que o seletor foi aberto, para detetar se a página recarrega.
+["drop", "camBtn"].forEach(id => $(id).addEventListener("click", () => {
+  try { sessionStorage.setItem("montra-picking", "1"); } catch {}
+}));
 $("premove").addEventListener("click", () => { clearPhoto(); photoHint("Fotografia removida. Escolhe outra.", false); $("photo").focus(); });
 
 /* ---------- rascunho (sobrevive se o Android recarregar a página) ---------- */
@@ -528,6 +552,7 @@ function validate() {
 }
 
 async function ensureUser() {
+  if (!db) throw new Error("Não foi possível ligar ao servidor (a biblioteca não carregou). Verifica a internet e recarrega a página.");
   const { data, error } = await db.auth.getSession();
   if (error) throw error;
   if (data.session && data.session.user) return data.session.user;
@@ -592,6 +617,33 @@ function route() {
 window.addEventListener("hashchange", route);
 
 drawChips(); route(); loadProducts();
+
+(function diagnostics() {
+  const ua = navigator.userAgent;
+  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(ua)) $("inapp").hidden = false;
+
+  let reloaded = false;
+  try { reloaded = !!sessionStorage.getItem("montra-picking"); sessionStorage.removeItem("montra-picking"); } catch {}
+  if (reloaded) photoHint("A página recarregou quando escolheste a fotografia (falta de memória do telemóvel ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.", true);
+
+  if (!/[?&]debug/.test(location.search)) return;
+  const box = h("pre", { style: "position:fixed;left:0;right:0;bottom:0;max-height:35vh;overflow:auto;margin:0;padding:8px;background:#000;color:#9f9;font:11px/1.3 monospace;z-index:99;white-space:pre-wrap" });
+  document.body.append(box);
+  const log = m => { box.textContent += new Date().toISOString().slice(11, 19) + " " + m + "\n"; box.scrollTop = box.scrollHeight; };
+  log("UA: " + ua);
+  log("navegacao: " + ((performance.getEntriesByType("navigation")[0] || {}).type));
+  log("supabase: " + (db ? "ok" : "NAO CARREGOU"));
+  ["photo", "photoCam"].forEach(id => ["click", "change", "input", "cancel"].forEach(t =>
+    $(id).addEventListener(t, () => {
+      const f = $(id).files;
+      log(id + " " + t + " ficheiros=" + (f ? f.length : 0) + (f && f[0] ? " " + f[0].name + " tipo=" + f[0].type + " bytes=" + f[0].size : ""));
+    })));
+  window.addEventListener("focus", () => log("focus"));
+  window.addEventListener("pageshow", e => log("pageshow persisted=" + e.persisted));
+  document.addEventListener("visibilitychange", () => log("visibilidade " + document.visibilityState));
+  window.addEventListener("error", e => log("ERRO " + e.message));
+  window.addEventListener("unhandledrejection", e => log("PROMESSA " + (e.reason && e.reason.message || e.reason)));
+})();
 </script>
 </body>
 </html>
