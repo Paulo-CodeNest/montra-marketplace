@@ -250,7 +250,7 @@ const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
 const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
-const MAX_ORIGINAL = 15 * 1024 * 1024;   // ficheiro escolhido
+const MAX_ORIGINAL = 30 * 1024 * 1024;   // ficheiro escolhido
 const MAX_SIDE = 1600;                   // lado maior após redução
 const OK_EXT = ["jpg","jpeg","png","webp"];
 
@@ -437,17 +437,20 @@ function decodeViaTag(file) {
 
 async function prepare(file) {
   const type = (file.type || "").toLowerCase(), ext = extOf(file.name);
-  if (/heic|heif/.test(type) || /^(heic|heif)$/.test(ext))
-    throw new Error("Formato HEIC não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
-  // Alguns gestores de ficheiros Android entregam type vazio: aceitar pela extensão.
-  const typeOk = /^image\/(jpeg|png|webp)$/.test(type) || (!type && OK_EXT.includes(ext));
-  if (!typeOk) throw new Error("Formato não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+  // Aceitar qualquer imagem: o navegador tenta abri-la. Só recusa se não conseguir decodificar.
+  if (type && !/^image\//.test(type) && !OK_EXT.includes(ext))
+    throw new Error("Isto não parece ser uma imagem. Escolhe uma fotografia JPG, PNG ou WEBP.");
   if (!file.size) throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
-  if (file.size > MAX_ORIGINAL) throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 15 MB.");
+  if (file.size > MAX_ORIGINAL) throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 30 MB.");
 
   let src;
   try { src = await decodeImage(file); }
-  catch { throw new Error("Não foi possível abrir esta imagem. Tenta outra fotografia."); }
+  catch {
+    const raro = /heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext);
+    throw new Error(raro
+      ? "O navegador não consegue abrir este formato de imagem (HEIC/AVIF). Escolhe uma fotografia em JPG ou PNG, ou tira uma nova com o botão da câmara."
+      : "Não foi possível abrir esta imagem. Tenta outra fotografia.");
+  }
 
   const w = src.width || src.naturalWidth, hgt = src.height || src.naturalHeight;
   const k = Math.min(1, MAX_SIDE / Math.max(w, hgt));
