@@ -3,287 +3,292 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>Montra | Marketplace da Beira</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Montra — Compra e venda</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--green:#16845b;--dark:#123c2d;--bg:#f5f8f6;--muted:#718078}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#202522;background:#f7f8f7}
-header{background:white;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:800;color:#137c55}
-nav a{margin-left:18px;text-decoration:none;color:#333;font-size:14px}
-.hero{padding:48px 7%;background:#e9f5ef}
-.hero h1{font-size:clamp(30px,5vw,48px);max-width:600px;margin:0 0 12px}
-.hero p{color:#53665b;line-height:1.6}
-.search{display:flex;max-width:600px;margin-top:25px;background:white;border-radius:10px;padding:5px}
-.search input{flex:1;min-width:0;border:0;padding:13px;outline:none;font-size:15px}
-.search button,.primary{background:#137c55;color:white;border:0;padding:13px 19px;border-radius:8px;cursor:pointer}
-main{max-width:1100px;margin:auto;padding:30px 5%}
-h2{font-size:23px}
-.categories{display:flex;gap:10px;overflow-x:auto;padding:10px 0 20px}
-.categories button{border:1px solid #ddd;background:white;border-radius:25px;padding:10px 17px;white-space:nowrap;cursor:pointer}
-.categories button.active{background:#137c55;color:white;border-color:#137c55}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:17px}
-.product{background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s}
-.product:hover{transform:translateY(-3px)}
-.product img{width:100%;height:155px;object-fit:cover;background:#eee}
-.product-info{padding:12px}
-.product h3{font-size:15px;margin:4px 0 8px}
-.price{font-weight:800;color:#137c55}
-.store{font-size:12px;color:#777;margin:8px 0}
-.product button{width:100%;text-align:center;background:#137c55;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer}
-.empty{padding:35px 15px;text-align:center;color:#777;background:white;border-radius:12px;line-height:1.6}
-footer{margin-top:45px;padding:30px 6%;background:#202d26;color:white;text-align:center}
-footer p{font-size:13px;color:#cbd5ce}
-
-/* Detalhes do produto */
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:20px;overflow-y:auto}
-.modal.open{display:flex;align-items:center;justify-content:center}
-.modal-content{background:white;width:100%;max-width:480px;border-radius:14px;overflow:hidden;position:relative;margin:auto}
-.modal-content img{width:100%;height:250px;object-fit:cover;background:#eee}
-.modal-body{padding:20px}
-.modal-body h2{margin-top:0}
-.close{position:absolute;right:12px;top:12px;background:white;border:0;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer}
-.whatsapp{display:block;text-align:center;text-decoration:none;background:#137c55;color:white;padding:13px;border-radius:8px;margin-top:18px}
-.no-contact{color:#777;font-size:13px;margin-top:15px}
-@media(max-width:500px){
-header{padding:14px 5%}
-nav a{margin-left:10px;font-size:12px}
-.hero{padding:35px 6%}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.product img{height:135px}
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17251e}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8eee9}
+.logo{font-size:25px;font-weight:800;color:var(--green)}
+header span{font-size:13px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:28px 18px}
+.hero{background:var(--dark);color:white;padding:32px 24px;border-radius:18px}
+.hero h1{margin:0 0 10px;font-size:30px}
+.hero p{margin:0;color:#d6e9df}
+.panel{background:white;padding:22px;border-radius:15px;margin-top:22px;border:1px solid #e7eee9}
+h2{margin-top:0;font-size:21px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #dce5df;border-radius:9px;font-size:15px;background:white}
+textarea{min-height:95px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+button{border:0;background:var(--green);color:white;padding:13px 18px;border-radius:9px;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.search-row{display:grid;grid-template-columns:1fr 210px;gap:10px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:18px}
+.product{background:white;border:1px solid #e7eee9;border-radius:13px;overflow:hidden}
+.product img{width:100%;height:175px;object-fit:cover;background:#edf2ee}
+.product-info{padding:14px}
+.product-info h3{margin:0 0 8px;font-size:17px}
+.price{font-weight:bold;color:var(--green);font-size:18px}
+.meta{font-size:12px;color:var(--muted);margin-top:8px}
+.contact{display:inline-block;margin-top:12px;text-decoration:none;background:#e8f5ed;color:#17643f;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:bold}
+.notice{font-size:13px;color:var(--muted);line-height:1.5}
+#message{font-size:14px;margin-top:12px}
+.empty{padding:25px;text-align:center;color:var(--muted);background:white;border-radius:12px}
+footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.search-row{grid-template-columns:1fr}.hero h1{font-size:25px}header{padding:16px 5%}}
 </style>
 </head>
-
 <body>
 
 <header>
-<div class="logo">montra.</div>
-<nav>
-<a href="#produtos">Produtos</a>
-<a href="#sobre">Sobre</a>
-</nav>
+  <div class="logo">Montra.</div>
+  <span>Compra e venda na Beira</span>
 </header>
 
-<section class="hero">
-<h1>Descobre o que a Beira tem para oferecer.</h1>
-<p>Encontra lojas, produtos e oportunidades perto de ti.</p>
-<div class="search">
-<input id="search" placeholder="O que procuras hoje?">
-<button id="searchBtn">Pesquisar</button>
-</div>
-</section>
-
 <main>
+  <section class="hero">
+    <h1>O que procuras hoje?</h1>
+    <p>Descobre produtos ou anuncia aquilo que queres vender.</p>
+  </section>
 
-<h2>Explora categorias</h2>
+  <section class="panel">
+    <h2>Publicar um anúncio</h2>
+    <p class="notice">Preenche os dados do produto. O anúncio será analisado antes de aparecer publicamente.</p>
 
-<div class="categories" id="categories">
-<button class="active" data-cat="Todos">Todos</button>
-<button data-cat="Moda">Moda</button>
-<button data-cat="Tecnologia">Tecnologia</button>
-<button data-cat="Casa">Casa</button>
-<button data-cat="Beleza">Beleza</button>
-<button data-cat="Outros">Outros</button>
-</div>
+    <form id="productForm">
+      <label>Nome do produto</label>
+      <input id="name" maxlength="100" required placeholder="Ex.: Televisor Samsung">
 
-<section id="produtos">
-<h2>Produtos disponíveis</h2>
-<div class="grid" id="grid"></div>
-<p id="empty" class="empty" hidden>
-Ainda não existem anúncios nesta categoria.<br>
-Volta mais tarde para descobrir novas oportunidades!
-</p>
-</section>
+      <label>Descrição</label>
+      <textarea id="description" maxlength="1500" required placeholder="Descreve o produto..."></textarea>
 
-<section id="sobre" style="margin-top:45px">
-<h2>Tens uma loja na Beira?</h2>
-<p>Em breve poderás criar a tua loja gratuitamente na Montra.</p>
-<p>Queremos aproximar vendedores e compradores da Beira.</p>
-</section>
+      <label>Preço (MZN)</label>
+      <input id="price" type="number" min="1" step="1" required placeholder="Ex.: 5000">
 
+      <label>Categoria</label>
+      <select id="category" required>
+        <option value="">Escolhe uma categoria</option>
+        <option>Eletrónica</option>
+        <option>Moda</option>
+        <option>Casa</option>
+        <option>Veículos</option>
+        <option>Imóveis</option>
+        <option>Serviços</option>
+        <option>Outros</option>
+      </select>
+
+      <label>Nome do vendedor ou loja</label>
+      <input id="seller" maxlength="80" required placeholder="Nome da loja ou vendedor">
+
+      <label>Contacto WhatsApp (opcional)</label>
+      <input id="whatsapp" type="tel" maxlength="20" placeholder="+258...">
+
+      <label>Fotografia do produto</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+
+      <p class="notice">Imagem JPG, PNG ou WEBP. Máximo de 5 MB.</p>
+
+      <button id="submitBtn" type="submit">Enviar anúncio</button>
+      <div id="message" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Anúncios disponíveis</h2>
+    <div class="search-row">
+      <input id="search" placeholder="Pesquisar produtos..." aria-label="Pesquisar produtos">
+      <select id="filter">
+        <option value="">Todas as categorias</option>
+        <option>Eletrónica</option>
+        <option>Moda</option>
+        <option>Casa</option>
+        <option>Veículos</option>
+        <option>Imóveis</option>
+        <option>Serviços</option>
+        <option>Outros</option>
+      </select>
+    </div>
+    <div id="products" class="products">
+      <div class="empty">A carregar anúncios...</div>
+    </div>
+  </section>
 </main>
 
-<footer>
-<strong>montra.</strong>
-<p>O comércio da Beira, num só lugar.</p>
-<p>Uma plataforma para aproximar compradores e vendedores.</p>
-</footer>
-
-<!-- Janela de detalhes -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
-<div class="modal-content">
-<button class="close" id="closeModal" aria-label="Fechar">&times;</button>
-<img id="detailImage" alt="">
-<div class="modal-body">
-<h2 id="detailName"></h2>
-<div class="price" id="detailPrice"></div>
-<p id="detailDescription"></p>
-<div class="store" id="detailStore"></div>
-<div id="contactArea"></div>
-</div>
-</div>
-</div>
+<footer>Montra · Um espaço simples para comprar e vender.</footer>
 
 <script>
-// Apenas anúncios reais devem ser adicionados aqui.
-// Não existem produtos de demonstração.
+const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 
-const products = [];
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const form = document.getElementById("productForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+const productsArea = document.getElementById("products");
 
-let selected = "Todos";
-
-const grid = document.getElementById("grid");
-const empty = document.getElementById("empty");
-const search = document.getElementById("search");
-const modal = document.getElementById("modal");
-
-function renderProducts(){
-
-const term = search.value.trim().toLowerCase();
-
-const filtered = products.filter(product => {
-
-const matchesCat =
-selected === "Todos" || product.category === selected;
-
-const matchesText =
-`${product.name} ${product.store} ${product.description}`
-.toLowerCase().includes(term);
-
-return matchesCat && matchesText;
-});
-
-grid.innerHTML = "";
-
-empty.hidden = filtered.length > 0;
-
-filtered.forEach(product => {
-
-const card = document.createElement("article");
-card.className = "product";
-
-const image = document.createElement("img");
-image.src = product.image;
-image.alt = product.name;
-image.loading = "lazy";
-
-const info = document.createElement("div");
-info.className = "product-info";
-
-const name = document.createElement("h3");
-name.textContent = product.name;
-
-const price = document.createElement("div");
-price.className = "price";
-price.textContent =
-Number(product.price).toLocaleString("pt-MZ") + " MZN";
-
-const store = document.createElement("div");
-store.className = "store";
-store.textContent = product.store;
-
-const button = document.createElement("button");
-button.textContent = "Ver detalhes";
-button.addEventListener("click", () => openDetails(product));
-
-info.append(name, price, store, button);
-card.append(image, info);
-
-card.addEventListener("click", () => openDetails(product));
-
-grid.appendChild(card);
-});
-
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#039;"
+  })[char]);
 }
 
-function openDetails(product){
-
-document.getElementById("detailName").textContent = product.name;
-
-document.getElementById("detailPrice").textContent =
-Number(product.price).toLocaleString("pt-MZ") + " MZN";
-
-document.getElementById("detailDescription").textContent =
-product.description || "Sem descrição disponível.";
-
-document.getElementById("detailStore").textContent =
-"Vendedor: " + product.store;
-
-const image = document.getElementById("detailImage");
-image.src = product.image;
-image.alt = product.name;
-
-const contact = document.getElementById("contactArea");
-contact.innerHTML = "";
-
-if(product.whatsapp){
-
-const link = document.createElement("a");
-link.className = "whatsapp";
-link.textContent = "Contactar vendedor pelo WhatsApp";
-link.href = "https://wa.me/" +
-product.whatsapp.replace(/\D/g, "");
-link.target = "_blank";
-link.rel = "noopener noreferrer";
-
-contact.appendChild(link);
-
-}else{
-
-const message = document.createElement("p");
-message.className = "no-contact";
-message.textContent = "Contacto do vendedor ainda não disponível.";
-contact.appendChild(message);
-
+function money(value) {
+  return Number(value).toLocaleString("pt-MZ") + " MT";
 }
 
-modal.classList.add("open");
-document.body.style.overflow = "hidden";
+async function loadProducts() {
+  productsArea.innerHTML = '<div class="empty">A carregar anúncios...</div>';
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    productsArea.innerHTML = '<div class="empty">Não foi possível carregar os anúncios. Tenta novamente.</div>';
+    return;
+  }
+
+  renderProducts(data || []);
 }
 
-function closeDetails(){
-modal.classList.remove("open");
-document.body.style.overflow = "";
+function renderProducts(items) {
+  const query = document.getElementById("search").value.toLowerCase().trim();
+  const category = document.getElementById("filter").value;
+
+  const filtered = items.filter(p =>
+    (p.name + " " + p.description).toLowerCase().includes(query) &&
+    (!category || p.category === category)
+  );
+
+  if (!filtered.length) {
+    productsArea.innerHTML = '<div class="empty">Ainda não há anúncios nesta pesquisa.</div>';
+    return;
+  }
+
+  productsArea.innerHTML = filtered.map(p => {
+    const digits = String(p.whatsapp || "").replace(/\D/g, "");
+    const contact = digits
+      ? `<a class="contact" href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer">Contactar vendedor</a>`
+      : "";
+
+    return `
+      <article class="product">
+        <img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">
+        <div class="product-info">
+          <h3>${escapeHTML(p.name)}</h3>
+          <div class="price">${money(p.price_mzn)}</div>
+          <p>${escapeHTML(p.description)}</p>
+          <div class="meta">${escapeHTML(p.category)} · ${escapeHTML(p.seller_name)}</div>
+          ${contact}
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-document.getElementById("closeModal")
-.addEventListener("click", closeDetails);
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  message.textContent = "";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "A enviar...";
 
-modal.addEventListener("click", event => {
-if(event.target === modal) closeDetails();
+  let uploadedPath = null;
+
+  try {
+    const name = document.getElementById("name").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const price = Number(document.getElementById("price").value);
+    const category = document.getElementById("category").value;
+    const seller = document.getElementById("seller").value.trim();
+    const whatsapp = document.getElementById("whatsapp").value.trim();
+    const file = document.getElementById("photo").files[0];
+
+    if (!file || file.size > 5 * 1024 * 1024) {
+      throw new Error("Escolhe uma imagem válida com até 5 MB.");
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      throw new Error("Formato inválido. Usa JPG, PNG ou WEBP.");
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+      throw new Error("Introduz um preço válido.");
+    }
+
+    // Criar sessão anónima quando necessário
+    let { data: sessionData, error: sessionError } = await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      const result = await db.auth.signInAnonymously();
+      if (result.error) throw result.error;
+      sessionData = result.data;
+    }
+
+    const userId = sessionData.session
+      ? sessionData.session.user.id
+      : sessionData.user.id;
+
+    const extension = file.type === "image/png" ? "png"
+      : file.type === "image/webp" ? "webp" : "jpg";
+
+    uploadedPath = `${userId}/${crypto.randomUUID()}.${extension}`;
+
+    // Carregar fotografia
+    const { error: uploadError } = await db.storage
+      .from("product-images")
+      .upload(uploadedPath, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicData } = db.storage
+      .from("product-images")
+      .getPublicUrl(uploadedPath);
+
+    // Guardar anúncio como pendente
+    const { error: insertError } = await db
+      .from("products")
+      .insert({
+        name,
+        description,
+        price_mzn: price,
+        category,
+        image_url: publicData.publicUrl,
+        seller_name: seller,
+        whatsapp: whatsapp || null,
+        status: "pending"
+      });
+
+    if (insertError) throw insertError;
+
+    form.reset();
+    message.textContent = "Anúncio enviado! Ficará visível depois da aprovação.";
+    message.style.color = "green";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = error.message || "Ocorreu um erro. Tenta novamente.";
+    message.style.color = "#b42318";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Enviar anúncio";
+  }
 });
 
-document.addEventListener("keydown", event => {
-if(event.key === "Escape") closeDetails();
-});
+document.getElementById("search").addEventListener("input", loadProducts);
+document.getElementById("filter").addEventListener("change", loadProducts);
 
-document.getElementById("searchBtn")
-.addEventListener("click", renderProducts);
-
-search.addEventListener("input", renderProducts);
-
-document.querySelectorAll("[data-cat]").forEach(button => {
-
-button.addEventListener("click", () => {
-
-selected = button.dataset.cat;
-
-document.querySelectorAll("[data-cat]")
-.forEach(b => b.classList.remove("active"));
-
-button.classList.add("active");
-
-renderProducts();
-
-});
-
-});
-
-renderProducts();
+loadProducts();
 </script>
-
 </body>
 </html>
+
