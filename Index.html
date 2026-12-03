@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Montra | Marketplace da Beira</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#202522;background:#f7f8f7}
+header{background:white;padding:17px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:800;color:#137c55}
+nav a{margin-left:18px;text-decoration:none;color:#333;font-size:14px}
+.hero{padding:48px 7%;background:#e9f5ef}
+.hero h1{font-size:clamp(30px,5vw,48px);max-width:600px;margin:0 0 12px}
+.hero p{color:#53665b;line-height:1.6}
+.search{display:flex;max-width:600px;margin-top:25px;background:white;border-radius:10px;padding:5px}
+.search input{flex:1;min-width:0;border:0;padding:13px;outline:none;font-size:15px}
+.search button,.primary{background:#137c55;color:white;border:0;padding:13px 19px;border-radius:8px;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:30px 5%}
+h2{font-size:23px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:10px 0 20px}
+.categories button{border:1px solid #ddd;background:white;border-radius:25px;padding:10px 17px;white-space:nowrap;cursor:pointer}
+.categories button.active{background:#137c55;color:white;border-color:#137c55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:17px}
+.product{background:white;border:1px solid #eee;border-radius:12px;overflow:hidden}
+.product img{width:100%;height:155px;object-fit:cover;background:#eee}
+.product-info{padding:12px}
+.product h3{font-size:15px;margin:4px 0 8px}
+.price{font-weight:800;color:#137c55}
+.store{font-size:12px;color:#777;margin:8px 0}
+.product a{display:block;text-align:center;text-decoration:none;background:#137c55;color:white;padding:10px;border-radius:7px;font-size:13px}
+.empty{padding:30px;text-align:center;color:#777;display:none}
+footer{margin-top:45px;padding:30px 6%;background:#202d26;color:white;text-align:center}
+footer p{font-size:13px;color:#cbd5ce}
+@media(max-width:500px){
+header{padding:14px 5%}nav a{margin-left:10px;font-size:12px}
+.hero{padding:35px 6%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product img{height:135px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">montra.</div>
+<nav>
+<a href="#produtos">Produtos</a>
+<a href="#sobre">Sobre</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Descobre o que a Beira tem para oferecer.</h1>
+<p>Encontra lojas, produtos e oportunidades perto de ti.</p>
+<div class="search">
+<input id="search" placeholder="O que procuras hoje?">
+<button onclick="filterProducts()">Pesquisar</button>
+</div>
+</section>
+
+<main>
+<h2>Explora categorias</h2>
+<div class="categories" id="categories">
+<button class="active" data-cat="Todos">Todos</button>
+<button data-cat="Moda">Moda</button>
+<button data-cat="Tecnologia">Tecnologia</button>
+<button data-cat="Casa">Casa</button>
+<button data-cat="Beleza">Beleza</button>
+<button data-cat="Outros">Outros</button>
+</div>
+
+<section id="produtos">
+<h2>Produtos em destaque</h2>
+<div class="grid" id="grid">
+<div class="product" data-cat="Moda">
+<img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Relógio">
+<div class="product-info">
+<h3>Relógio de exemplo</h3>
+<div class="price">2.500 MZN</div>
+<div class="store">Loja Demonstração</div>
+<a href="#sobre">Consultar vendedor</a>
+</div></div>
+
+<div class="product" data-cat="Tecnologia">
+<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Auscultadores">
+<div class="product-info">
+<h3>Auscultadores de exemplo</h3>
+<div class="price">1.800 MZN</div>
+<div class="store">Loja Demonstração</div>
+<a href="#sobre">Consultar vendedor</a>
+</div></div>
+
+<div class="product" data-cat="Casa">
+<img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500" alt="Mobiliário">
+<div class="product-info">
+<h3>Decoração de exemplo</h3>
+<div class="price">3.000 MZN</div>
+<div class="store">Loja Demonstração</div>
+<a href="#sobre">Consultar vendedor</a>
+</div></div>
+
+<div class="product" data-cat="Beleza">
+<img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500" alt="Produto de beleza">
+<div class="product-info">
+<h3>Produto de beleza</h3>
+<div class="price">950 MZN</div>
+<div class="store">Loja Demonstração</div>
+<a href="#sobre">Consultar vendedor</a>
+</div></div>
+</div>
+<p id="empty" class="empty">Não encontramos produtos com essa pesquisa.</p>
+</section>
+
+<section id="sobre" style="margin-top:45px">
+<h2>Tens uma loja na Beira?</h2>
+<p>Em breve poderás criar a tua loja gratuitamente na Montra.</p>
+<p>Queres ser um dos primeiros comerciantes? Contacta-nos.</p>
+</section>
+</main>
+
+<footer>
+<strong>montra.</strong>
+<p>O comércio da Beira, num só lugar.</p>
+<p>Projeto em fase inicial. Os produtos apresentados são exemplos.</p>
+</footer>
+
+<script>
+let selected = "Todos";
+const buttons = document.querySelectorAll("[data-cat]");
+
+function filterProducts(){
+ const term = document.getElementById("search").value.toLowerCase();
+ let visible = 0;
+ document.querySelectorAll(".product").forEach(p=>{
+  const matchesCat = selected === "Todos" || p.dataset.cat === selected;
+  const matchesText = p.innerText.toLowerCase().includes(term);
+  p.style.display = matchesCat && matchesText ? "" : "none";
+  if(matchesCat && matchesText) visible++;
+ });
+ document.getElementById("empty").style.display = visible ? "none" : "block";
+}
+
+buttons.forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  selected = btn.dataset.cat;
+  buttons.forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  filterProducts();
+ });
+});
+
+document.getElementById("search").addEventListener("input",filterProducts);
+</script>
+</body>
+</html>
