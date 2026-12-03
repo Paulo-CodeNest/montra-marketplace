@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Montra | Marketplace da Beira</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;color:#202522;background:#f7f8f7}
@@ -24,24 +25,40 @@ h2{font-size:23px}
 .categories button{border:1px solid #ddd;background:white;border-radius:25px;padding:10px 17px;white-space:nowrap;cursor:pointer}
 .categories button.active{background:#137c55;color:white;border-color:#137c55}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:17px}
-.product{background:white;border:1px solid #eee;border-radius:12px;overflow:hidden}
+.product{background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s}
+.product:hover{transform:translateY(-3px)}
 .product img{width:100%;height:155px;object-fit:cover;background:#eee}
 .product-info{padding:12px}
 .product h3{font-size:15px;margin:4px 0 8px}
 .price{font-weight:800;color:#137c55}
 .store{font-size:12px;color:#777;margin:8px 0}
-.product a{display:block;text-align:center;text-decoration:none;background:#137c55;color:white;padding:10px;border-radius:7px;font-size:13px}
-.empty{padding:30px;text-align:center;color:#777;display:none}
+.product button{width:100%;text-align:center;background:#137c55;color:white;padding:10px;border:0;border-radius:7px;cursor:pointer}
+.empty{padding:35px 15px;text-align:center;color:#777;background:white;border-radius:12px;line-height:1.6}
 footer{margin-top:45px;padding:30px 6%;background:#202d26;color:white;text-align:center}
 footer p{font-size:13px;color:#cbd5ce}
+
+/* Detalhes do produto */
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:20px;overflow-y:auto}
+.modal.open{display:flex;align-items:center;justify-content:center}
+.modal-content{background:white;width:100%;max-width:480px;border-radius:14px;overflow:hidden;position:relative;margin:auto}
+.modal-content img{width:100%;height:250px;object-fit:cover;background:#eee}
+.modal-body{padding:20px}
+.modal-body h2{margin-top:0}
+.close{position:absolute;right:12px;top:12px;background:white;border:0;border-radius:50%;width:38px;height:38px;font-size:22px;cursor:pointer}
+.whatsapp{display:block;text-align:center;text-decoration:none;background:#137c55;color:white;padding:13px;border-radius:8px;margin-top:18px}
+.no-contact{color:#777;font-size:13px;margin-top:15px}
 @media(max-width:500px){
-header{padding:14px 5%}nav a{margin-left:10px;font-size:12px}
-.hero{padding:35px 6%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+header{padding:14px 5%}
+nav a{margin-left:10px;font-size:12px}
+.hero{padding:35px 6%}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .product img{height:135px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">montra.</div>
 <nav>
@@ -55,12 +72,14 @@ header{padding:14px 5%}nav a{margin-left:10px;font-size:12px}
 <p>Encontra lojas, produtos e oportunidades perto de ti.</p>
 <div class="search">
 <input id="search" placeholder="O que procuras hoje?">
-<button onclick="filterProducts()">Pesquisar</button>
+<button id="searchBtn">Pesquisar</button>
 </div>
 </section>
 
 <main>
+
 <h2>Explora categorias</h2>
+
 <div class="categories" id="categories">
 <button class="active" data-cat="Todos">Todos</button>
 <button data-cat="Moda">Moda</button>
@@ -71,86 +90,200 @@ header{padding:14px 5%}nav a{margin-left:10px;font-size:12px}
 </div>
 
 <section id="produtos">
-<h2>Produtos em destaque</h2>
-<div class="grid" id="grid">
-<div class="product" data-cat="Moda">
-<img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Relógio">
-<div class="product-info">
-<h3>Relógio de exemplo</h3>
-<div class="price">2.500 MZN</div>
-<div class="store">Loja Demonstração</div>
-<a href="#sobre">Consultar vendedor</a>
-</div></div>
-
-<div class="product" data-cat="Tecnologia">
-<img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Auscultadores">
-<div class="product-info">
-<h3>Auscultadores de exemplo</h3>
-<div class="price">1.800 MZN</div>
-<div class="store">Loja Demonstração</div>
-<a href="#sobre">Consultar vendedor</a>
-</div></div>
-
-<div class="product" data-cat="Casa">
-<img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500" alt="Mobiliário">
-<div class="product-info">
-<h3>Decoração de exemplo</h3>
-<div class="price">3.000 MZN</div>
-<div class="store">Loja Demonstração</div>
-<a href="#sobre">Consultar vendedor</a>
-</div></div>
-
-<div class="product" data-cat="Beleza">
-<img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500" alt="Produto de beleza">
-<div class="product-info">
-<h3>Produto de beleza</h3>
-<div class="price">950 MZN</div>
-<div class="store">Loja Demonstração</div>
-<a href="#sobre">Consultar vendedor</a>
-</div></div>
-</div>
-<p id="empty" class="empty">Não encontramos produtos com essa pesquisa.</p>
+<h2>Produtos disponíveis</h2>
+<div class="grid" id="grid"></div>
+<p id="empty" class="empty" hidden>
+Ainda não existem anúncios nesta categoria.<br>
+Volta mais tarde para descobrir novas oportunidades!
+</p>
 </section>
 
 <section id="sobre" style="margin-top:45px">
 <h2>Tens uma loja na Beira?</h2>
 <p>Em breve poderás criar a tua loja gratuitamente na Montra.</p>
-<p>Queres ser um dos primeiros comerciantes? Contacta-nos.</p>
+<p>Queremos aproximar vendedores e compradores da Beira.</p>
 </section>
+
 </main>
 
 <footer>
 <strong>montra.</strong>
 <p>O comércio da Beira, num só lugar.</p>
-<p>Projeto em fase inicial. Os produtos apresentados são exemplos.</p>
+<p>Uma plataforma para aproximar compradores e vendedores.</p>
 </footer>
 
+<!-- Janela de detalhes -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+<div class="modal-content">
+<button class="close" id="closeModal" aria-label="Fechar">&times;</button>
+<img id="detailImage" alt="">
+<div class="modal-body">
+<h2 id="detailName"></h2>
+<div class="price" id="detailPrice"></div>
+<p id="detailDescription"></p>
+<div class="store" id="detailStore"></div>
+<div id="contactArea"></div>
+</div>
+</div>
+</div>
+
 <script>
+// Apenas anúncios reais devem ser adicionados aqui.
+// Não existem produtos de demonstração.
+
+const products = [];
+
 let selected = "Todos";
-const buttons = document.querySelectorAll("[data-cat]");
 
-function filterProducts(){
- const term = document.getElementById("search").value.toLowerCase();
- let visible = 0;
- document.querySelectorAll(".product").forEach(p=>{
-  const matchesCat = selected === "Todos" || p.dataset.cat === selected;
-  const matchesText = p.innerText.toLowerCase().includes(term);
-  p.style.display = matchesCat && matchesText ? "" : "none";
-  if(matchesCat && matchesText) visible++;
- });
- document.getElementById("empty").style.display = visible ? "none" : "block";
-}
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const modal = document.getElementById("modal");
 
-buttons.forEach(btn=>{
- btn.addEventListener("click",()=>{
-  selected = btn.dataset.cat;
-  buttons.forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  filterProducts();
- });
+function renderProducts(){
+
+const term = search.value.trim().toLowerCase();
+
+const filtered = products.filter(product => {
+
+const matchesCat =
+selected === "Todos" || product.category === selected;
+
+const matchesText =
+`${product.name} ${product.store} ${product.description}`
+.toLowerCase().includes(term);
+
+return matchesCat && matchesText;
 });
 
-document.getElementById("search").addEventListener("input",filterProducts);
+grid.innerHTML = "";
+
+empty.hidden = filtered.length > 0;
+
+filtered.forEach(product => {
+
+const card = document.createElement("article");
+card.className = "product";
+
+const image = document.createElement("img");
+image.src = product.image;
+image.alt = product.name;
+image.loading = "lazy";
+
+const info = document.createElement("div");
+info.className = "product-info";
+
+const name = document.createElement("h3");
+name.textContent = product.name;
+
+const price = document.createElement("div");
+price.className = "price";
+price.textContent =
+Number(product.price).toLocaleString("pt-MZ") + " MZN";
+
+const store = document.createElement("div");
+store.className = "store";
+store.textContent = product.store;
+
+const button = document.createElement("button");
+button.textContent = "Ver detalhes";
+button.addEventListener("click", () => openDetails(product));
+
+info.append(name, price, store, button);
+card.append(image, info);
+
+card.addEventListener("click", () => openDetails(product));
+
+grid.appendChild(card);
+});
+
+}
+
+function openDetails(product){
+
+document.getElementById("detailName").textContent = product.name;
+
+document.getElementById("detailPrice").textContent =
+Number(product.price).toLocaleString("pt-MZ") + " MZN";
+
+document.getElementById("detailDescription").textContent =
+product.description || "Sem descrição disponível.";
+
+document.getElementById("detailStore").textContent =
+"Vendedor: " + product.store;
+
+const image = document.getElementById("detailImage");
+image.src = product.image;
+image.alt = product.name;
+
+const contact = document.getElementById("contactArea");
+contact.innerHTML = "";
+
+if(product.whatsapp){
+
+const link = document.createElement("a");
+link.className = "whatsapp";
+link.textContent = "Contactar vendedor pelo WhatsApp";
+link.href = "https://wa.me/" +
+product.whatsapp.replace(/\D/g, "");
+link.target = "_blank";
+link.rel = "noopener noreferrer";
+
+contact.appendChild(link);
+
+}else{
+
+const message = document.createElement("p");
+message.className = "no-contact";
+message.textContent = "Contacto do vendedor ainda não disponível.";
+contact.appendChild(message);
+
+}
+
+modal.classList.add("open");
+document.body.style.overflow = "hidden";
+}
+
+function closeDetails(){
+modal.classList.remove("open");
+document.body.style.overflow = "";
+}
+
+document.getElementById("closeModal")
+.addEventListener("click", closeDetails);
+
+modal.addEventListener("click", event => {
+if(event.target === modal) closeDetails();
+});
+
+document.addEventListener("keydown", event => {
+if(event.key === "Escape") closeDetails();
+});
+
+document.getElementById("searchBtn")
+.addEventListener("click", renderProducts);
+
+search.addEventListener("input", renderProducts);
+
+document.querySelectorAll("[data-cat]").forEach(button => {
+
+button.addEventListener("click", () => {
+
+selected = button.dataset.cat;
+
+document.querySelectorAll("[data-cat]")
+.forEach(b => b.classList.remove("active"));
+
+button.classList.add("active");
+
+renderProducts();
+
+});
+
+});
+
+renderProducts();
 </script>
+
 </body>
 </html>
