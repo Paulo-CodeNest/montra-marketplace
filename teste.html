@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do seletor de fotografias</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;max-width:520px}
+h1{font-size:20px;margin:0 0 12px}
+.t{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:14px}
+.t b{display:block;margin-bottom:6px}
+input{width:100%}
+pre{background:#000;color:#9f9;padding:10px;font-size:12px;white-space:pre-wrap;border-radius:8px;min-height:80px}
+img{max-width:100%;max-height:200px;display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Teste do seletor de fotografias</h1>
+<p>Escolhe uma fotografia em cada teste. Depois envia captura do quadro preto.</p>
+
+<div class="t"><b>Teste 1: padrão (image/*)</b><input id="a" type="file" accept="image/*"></div>
+<div class="t"><b>Teste 2: sem filtro</b><input id="b" type="file"></div>
+<div class="t"><b>Teste 3: câmara</b><input id="c" type="file" accept="image/*" capture="environment"></div>
+<img id="prev" alt="">
+
+<pre id="log"></pre>
+
+<script>
+const log = m => { const l = document.getElementById("log"); l.textContent += new Date().toISOString().slice(11,19) + " " + m + "\n"; };
+log("UA: " + navigator.userAgent);
+log("navegacao: " + ((performance.getEntriesByType("navigation")[0] || {}).type));
+["a","b","c"].forEach(id => {
+  const el = document.getElementById(id);
+  ["click","change","input","cancel"].forEach(t => el.addEventListener(t, () => {
+    const f = el.files;
+    log("teste " + id + " " + t + " ficheiros=" + (f ? f.length : 0) + (f && f[0] ? " nome=" + f[0].name + " tipo=" + f[0].type + " bytes=" + f[0].size : ""));
+    if (t === "change" && f && f[0]) {
+      const p = document.getElementById("prev");
+      p.src = URL.createObjectURL(f[0]);
+    }
+  }));
+});
+window.addEventListener("focus", () => log("focus"));
+window.addEventListener("pageshow", e => log("pageshow persisted=" + e.persisted));
+document.addEventListener("visibilitychange", () => log("visibilidade " + document.visibilityState));
+window.addEventListener("error", e => log("ERRO " + e.message));
+</script>
+</body>
+</html>
