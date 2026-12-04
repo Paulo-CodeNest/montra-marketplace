@@ -101,6 +101,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .link.danger{color:var(--err)}
 .fmsg{margin:0 0 16px;padding:12px 14px;border-radius:8px;font-size:15px;background:#fdecea;color:var(--err);border:1px solid #f4c7c3}
 .fmsg ul{margin:6px 0 0;padding-left:18px}
+.fmsg.warn{background:#fff6e0;color:#5c4400;border-color:#f0dca0}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
+.field .agree input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--green)}
 .done{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:26px 20px}
 .done h2{font-family:var(--display);font-size:26px;margin:0 0 6px}
 .done p{color:var(--muted);margin:0 0 18px}
@@ -222,9 +225,18 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
         <div class="field"><label for="seller">Nome do vendedor ou loja</label>
           <input id="seller" maxlength="80" autocomplete="name"></div>
 
-        <div class="field"><label for="whatsapp">WhatsApp <span class="opt">(opcional)</span></label>
-          <input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567">
-          <div class="hint">Os compradores podem contactar-te por aqui. Se não indicares, o anúncio fica sem contacto.</div></div>
+        <div class="field"><label for="whatsapp">WhatsApp</label>
+          <input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567" required>
+          <div class="hint">Obrigatório. Vamos enviar-te uma mensagem no WhatsApp para confirmar o anúncio.</div></div>
+
+        <div class="field">
+          <label class="agree" for="agree">
+            <input id="agree" type="checkbox">
+            <span>Declaro que o produto existe, as fotos são minhas e não vou pedir pagamento adiantado.</span>
+          </label>
+        </div>
+
+        <div class="fmsg warn">⚠️ Anúncios que peçam sinal ou pagamento antes de ver o produto são rejeitados e o número é bloqueado.</div>
 
         <button class="btn" id="submit" type="submit" style="width:100%">Publicar anúncio</button>
       </form>
@@ -232,7 +244,7 @@ footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted
 
     <div class="done" id="done" hidden>
       <h2 tabindex="-1" id="doneTitle">Anúncio enviado</h2>
-      <p>Vamos rever o anúncio. Quando for aprovado, aparece automaticamente na página inicial.</p>
+      <p>Vamos contactar-te no WhatsApp para confirmar o anúncio. Só fica visível depois de confirmado.</p>
       <div class="acts">
         <a class="btn" href="#">Ver anúncios</a>
         <button class="btn ghost" type="button" id="another">Publicar outro</button>
@@ -255,6 +267,9 @@ const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviço
 const MAX_ORIGINAL = 30 * 1024 * 1024;   // ficheiro escolhido
 const MAX_SIDE = 1600;                   // lado maior após redução
 const OK_EXT = ["jpg","jpeg","png","webp"];
+
+// Frases que indicam pedido de pagamento antes de ver o produto (comparadas sem acentos e em minúsculas)
+const SUSPECT = /(pagar sinal|sinal primeiro|pagamento adiantado|pagamento antecipado|pagar antes|pague antes|transferencia primeiro|deposito primeiro|enviar dinheiro)/;
 
 // Se a biblioteca não carregar (rede lenta/bloqueada), o resto da página continua a funcionar.
 let db = null;
@@ -298,6 +313,7 @@ function waLink(raw, productName) {
 }
 function friendly(err) {
   const m = String(err && (err.message || err) || "");
+  if (/whatsapp_obrigatorio/i.test(m)) return "O número de WhatsApp é obrigatório. Indica um número válido.";
   if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio por regras de segurança. Verifica as políticas do Supabase (Storage e tabela products).";
   if (/anonymous/i.test(m)) return "O início de sessão anónimo não está ativo no Supabase.";
   if (/Failed to fetch|NetworkError|network/i.test(m)) return "Sem ligação à internet. Verifica a rede e tenta de novo.";
@@ -417,7 +433,7 @@ let picking = 0;       // token para ignorar leituras antigas
 
 function photoHint(text, isErr) {
   const el = $("photoHint");
-  el.textContent = text; el.style.color = isErr ? "var(--err)" : ""; 
+  el.textContent = text; el.style.color = isErr ? "var(--err)" : "";
 }
 
 function extOf(name) { return (String(name).split(".").pop() || "").toLowerCase(); }
@@ -553,8 +569,10 @@ function validate() {
   if (!CATEGORIES.includes($("category").value)) e.push("Escolhe uma categoria.");
   if ($("description").value.trim().length < 10) e.push("Escreve uma descrição com pelo menos 10 caracteres.");
   if (!$("seller").value.trim()) e.push("Indica o nome do vendedor ou da loja.");
-  const wa = $("whatsapp").value.trim();
-  if (wa && !waLink(wa, "x")) e.push("O número de WhatsApp parece inválido. Exemplo: 84 123 4567.");
+  if (!waLink($("whatsapp").value.trim(), "x")) e.push("Indica um número de WhatsApp válido. Exemplo: 84 123 4567.");
+  if (SUSPECT.test(fold($("name").value + " " + $("description").value)))
+    e.push("Não são permitidos anúncios que peçam pagamento antes de ver o produto. Remove essa frase.");
+  if (!$("agree").checked) e.push("Aceita a declaração antes de publicar.");
   return e;
 }
 
@@ -586,7 +604,6 @@ $("pform").addEventListener("submit", async ev => {
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
 
     btn.textContent = "A guardar anúncio...";
-    const waRaw = $("whatsapp").value.trim();
     const ins = await db.from("products").insert({
       name: $("name").value.trim(),
       description: $("description").value.trim(),
@@ -594,7 +611,7 @@ $("pform").addEventListener("submit", async ev => {
       category: $("category").value,
       image_url: pub.publicUrl,
       seller_name: $("seller").value.trim(),
-      whatsapp: waRaw || null,
+      whatsapp: $("whatsapp").value.trim(),
       status: "pending"                              // nunca "approved" a partir do site
     });
     if (ins.error) throw ins.error;
@@ -654,5 +671,3 @@ drawChips(); route(); loadProducts();
 </script>
 </body>
 </html>
-
-
