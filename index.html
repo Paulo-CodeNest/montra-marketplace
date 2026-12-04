@@ -265,7 +265,7 @@ const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
 const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
 const MAX_ORIGINAL = 30 * 1024 * 1024;   // ficheiro escolhido
-const MAX_SIDE = 1600;                   // lado maior após redução
+const MAX_SIDE = 1100;                   // lado maior após redução
 const OK_EXT = ["jpg","jpeg","png","webp"];
 
 // Frases que indicam pedido de pagamento antes de ver o produto (comparadas sem acentos e em minúsculas)
@@ -479,7 +479,8 @@ async function prepare(file) {
   g.drawImage(src, 0, 0, c.width, c.height);
   if (src.close) src.close();
 
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+  c.width = c.height = 0;                              // liberta memória do canvas
   if (!blob) throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
   return blob;
 }
@@ -578,9 +579,9 @@ function validate() {
 
 async function ensureUser() {
   if (!db) throw new Error("Não foi possível ligar ao servidor (a biblioteca não carregou). Verifica a internet e recarrega a página.");
-  const { data, error } = await db.auth.getSession();
-  if (error) throw error;
-  if (data.session && data.session.user) return data.session.user;
+  const { data } = await db.auth.getUser();           // confirma a sessão no servidor
+  if (data && data.user) return data.user;
+  await db.auth.signOut().catch(() => {});            // sessão antiga/expirada: começar de novo
   const r = await db.auth.signInAnonymously();
   if (r.error) throw r.error;
   if (!r.data.user) throw new Error("Não foi possível iniciar a sessão.");
@@ -600,7 +601,7 @@ $("pform").addEventListener("submit", async ev => {
     path = user.id + "/" + id + ".jpg";            // pasta própria: exigido pela política RLS
 
     const up = await db.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg", upsert: false });
-    if (up.error) throw up.error;
+    if (up.error) { up.error.step = "fotografia"; throw up.error; }
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
 
     btn.textContent = "A guardar anúncio...";
@@ -614,7 +615,7 @@ $("pform").addEventListener("submit", async ev => {
       whatsapp: $("whatsapp").value.trim(),
       status: "pending"                              // nunca "approved" a partir do site
     });
-    if (ins.error) throw ins.error;
+    if (ins.error) { ins.error.step = "anúncio"; throw ins.error; }
 
     $("pform").reset(); clearPhoto(); clearDraft();
     photoHint("A imagem é reduzida automaticamente antes do envio.", false);
@@ -623,7 +624,7 @@ $("pform").addEventListener("submit", async ev => {
   } catch (err) {
     console.error("Erro ao publicar:", err);
     if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});   // tenta limpar; ignora se a política não permitir
-    showErrors([friendly(err)]);
+    showErrors([friendly(err) + " (" + (err.step || "ligação") + ": " + (err.message || "") + ")"]);
   } finally {
     btn.disabled = false; btn.textContent = "Publicar anúncio";
   }
