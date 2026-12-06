@@ -10,12 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --green:#0b5a3c; --green-2:#094a32; --tint:#e4f0e9;
-  --ink:#14201a; --muted:#5f6d65; --line:#dbe2dd; --bg:#f6f7f5; --white:#fff; --err:#b3261e;
-  --display:"Bricolage Grotesque",system-ui,sans-serif;
-  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
+:root{--green:#0b5a3c;--green-2:#094a32;--tint:#e4f0e9;--ink:#14201a;--muted:#5f6d65;--line:#dbe2dd;--bg:#f6f7f5;--err:#b3261e;--gold:#b7791f;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--body);font-size:16px;line-height:1.5;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
@@ -25,62 +21,100 @@ main{flex:1}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:3px solid #2f9e6f;outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
-
-/* Cabeçalho */
-.top{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:8px}
 .logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--green);text-decoration:none}
 .logo svg{width:26px;height:26px}
+.nav{display:flex;gap:8px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid transparent;background:var(--green);color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;transition:background .15s}
 .btn:hover{background:var(--green-2)}
 .btn:disabled{opacity:.65;cursor:progress}
 .btn.ghost{background:transparent;color:var(--green);border-color:var(--green)}
 .btn.ghost:hover{background:var(--tint)}
-.btn.sm{min-height:44px;padding:0 14px}
-
-/* Início */
-.hero{background:var(--green);color:#fff;padding:36px 0 30px}
+.btn.sm{padding:0 14px}
+.btn.full{width:100%}
+.iconbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--green);text-decoration:none}
+.iconbtn:hover{background:var(--tint)}
+.hero{background:var(--green);color:#fff;padding:34px 0 28px}
 .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,7vw,52px);line-height:1.04;letter-spacing:-.03em;margin:0 0 8px;max-width:14ch}
-.hero p{margin:0 0 22px;color:#cfe4d9;max-width:44ch}
+.trustbar{background:#fff;border-top:1px solid var(--line)}
+.trustbar .wrap{display:flex;gap:6px 22px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;font-size:13.5px;color:var(--muted)}
+.trustbar span{display:inline-flex;align-items:center;gap:6px}
+.trustbar .ic{width:16px;height:16px;color:var(--green)}
+.hero p{margin:0 0 20px;color:#cfe4d9;max-width:44ch}
 .searchbox{display:flex;background:#fff;border-radius:10px;overflow:hidden;max-width:620px}
 .searchbox label{display:flex;align-items:center;padding-left:14px;color:var(--muted)}
 .searchbox input{flex:1;min-width:0;border:0;padding:0 14px 0 10px;min-height:52px;font-size:16px;background:transparent}
 .searchbox input:focus{outline:none}
 .searchbox:focus-within{outline:3px solid #7fd1ab}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 18px;margin:0 -18px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 18px 4px;margin:0 -18px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:15px;font-weight:500}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 14px}
+.searchrow{display:flex;gap:8px;max-width:620px}
+.searchrow .searchbox{flex:1;min-width:0}
+.fbtn{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.fbtn:hover,.fbtn[aria-expanded="true"]{background:rgba(255,255,255,.14)}
+.fbtn b{background:#fff;color:var(--green);border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
+@media(max-width:420px){.fbtn span{display:none}}
+.fpanel{background:#fff;color:var(--ink);border-radius:10px;padding:14px;margin-top:10px;max-width:620px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fpanel .sort,.fpanel .fact{grid-column:1/-1}
+.fpanel label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.fact{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fact .hint{margin:0}
+.fpanel input,.fpanel select,.field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 14px;gap:10px}
 .listhead h2{font-family:var(--display);font-size:22px;margin:0;letter-spacing:-.01em}
 .listhead span{font-size:14px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding-bottom:40px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.strip .card{flex:none;width:140px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{display:flex;flex-direction:column;min-width:0}
-.card-main{all:unset;box-sizing:border-box;display:block;cursor:pointer;border-radius:8px}
-.card-main:focus-visible{outline:3px solid #2f9e6f;outline-offset:3px}
-.thumb{aspect-ratio:4/5;width:100%;object-fit:cover;background:#e6ebe7;border-radius:8px;display:block}
-.card .price{font-family:var(--display);font-weight:700;font-size:19px;margin-top:9px}
-.card .name{font-size:15px;line-height:1.3;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .meta{font-size:13px;color:var(--muted);line-height:1.35}
-.card .contact{margin-top:8px;font-size:14px;font-weight:600;color:var(--green);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
-.card .contact:hover{text-decoration:underline}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:#b9c9bf;box-shadow:0 4px 16px rgba(11,90,60,.08)}
+.card .price,.card .name,.card .meta{padding:0 12px}
+.card .meta:last-of-type{padding-bottom:4px}
+.card .contact{margin:2px 12px 4px}
+.card-main{display:block;color:inherit;text-decoration:none}
+.thumbbox{position:relative;overflow:hidden;background:#e6ebe7}
+.thumb{aspect-ratio:4/5;width:100%;object-fit:cover;display:block}
+.badge{position:absolute;left:8px;bottom:8px;background:#fff;color:var(--green);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.badge.used{color:var(--gold)}
+.fav{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.fav[aria-pressed="true"]{color:var(--err)}
+.fav[aria-pressed="true"] .ic{fill:currentColor}
+.price{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;margin-top:9px;color:var(--green)}
+.name{font-size:15px;line-height:1.3;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--muted);line-height:1.35}
+.contact{margin-top:4px;font-size:14px;font-weight:600;color:var(--green);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .skel{aspect-ratio:4/5;border-radius:8px;background:#e6ebe7;animation:pulse 1.3s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
-.state{grid-column:1/-1;padding:44px 8px;max-width:420px}
+.state{grid-column:1/-1;padding:40px 8px;max-width:420px}
 .state h3{font-family:var(--display);font-size:22px;margin:0 0 6px}
 .state p{margin:0 0 16px;color:var(--muted)}
-
-/* Publicar */
-.pub{padding:22px 0 56px;max-width:600px}
+.more{display:flex;justify-content:center;padding:26px 0 40px}
+.page{padding:18px 0 56px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px}
+.pd{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:800px){.pd{grid-template-columns:1.1fr 1fr;align-items:start}}
+.pd img{width:100%;max-height:70vh;object-fit:cover;border-radius:12px;background:#e6ebe7;display:block}
+.pd .price{font-size:34px;margin:0}
+.pd h1{font-family:var(--display);font-size:24px;line-height:1.2;margin:4px 0 12px}
+.pd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:0 0 14px}
+.pd dt{color:var(--muted)}.pd dd{margin:0}
+.pd p.desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.acts .btn{flex:1 1 150px}
+.trust{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--muted)}
+.trust a{color:var(--err);font-weight:600}
+.shead{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:6px 0 10px}
+.shead h1{font-family:var(--display);font-size:28px;margin:0 0 4px}
+.pub{max-width:600px}
 .pub h1{font-family:var(--display);font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 6px}
-.pub .lead{color:var(--muted);margin:0 0 24px}
+.lead{color:var(--muted);margin:0 0 24px}
 .field{margin-bottom:18px}
 .field>label,.field>.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-.field .opt{font-weight:400;color:var(--muted)}
-.field input,.field select,.field textarea{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
 .field textarea{min-height:110px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #bfe0cf}
 .hint{font-size:13px;color:var(--muted);margin-top:5px}
@@ -88,175 +122,133 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1.5px dashed #8fa89a;border-radius:10px;background:#fff;cursor:pointer;text-align:center;padding:16px;color:var(--muted)}
-.drop strong{color:var(--ink);font-size:16px}
+.drop strong{color:var(--ink)}
 .drop .ic{width:28px;height:28px;color:var(--green)}
-.vh:focus-visible+.drop,.drop:hover{border-color:var(--green);background:var(--tint)}
+.drop:hover{border-color:var(--green);background:var(--tint)}
 .picked{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px}
 .picked img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none;background:#e6ebe7}
 .picked .info{min-width:0;flex:1}
 .picked .fn{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .picked .sz{font-size:13px;color:var(--muted);margin-bottom:6px}
-.picked .acts{display:flex;gap:8px;flex-wrap:wrap}
+.picked .pa{display:flex;gap:8px;flex-wrap:wrap}
 .link{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
 .link.danger{color:var(--err)}
 .fmsg{margin:0 0 16px;padding:12px 14px;border-radius:8px;font-size:15px;background:#fdecea;color:var(--err);border:1px solid #f4c7c3}
 .fmsg ul{margin:6px 0 0;padding-left:18px}
 .fmsg.warn{background:#fff6e0;color:#5c4400;border-color:#f0dca0}
-.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:15px;cursor:pointer}
 .field .agree input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--green)}
 .done{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:26px 20px}
 .done h2{font-family:var(--display);font-size:26px;margin:0 0 6px}
 .done p{color:var(--muted);margin:0 0 18px}
-.done .acts{display:flex;gap:10px;flex-wrap:wrap}
-
-/* Detalhes */
-dialog{border:0;padding:0;border-radius:12px;width:min(560px,calc(100% - 20px));max-height:calc(100% - 20px);background:#fff;color:var(--ink)}
-dialog::backdrop{background:rgba(10,24,17,.55)}
-.dcl{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);display:grid;place-items:center;cursor:pointer}
-.dimg{width:100%;max-height:52vh;object-fit:cover;display:block;background:#e6ebe7}
-.dbody{padding:18px 20px 22px}
-.dbody .price{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em}
-.dbody h2{font-size:19px;margin:2px 0 12px;font-weight:600}
-.dbody dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
-.dbody dt{color:var(--muted)}
-.dbody dd{margin:0}
-.dbody p{white-space:pre-wrap;margin:0 0 18px;overflow-wrap:anywhere}
-.dbody .btn{width:100%}
-
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;z-index:20;max-width:90%}
 footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff}
+footer a{color:var(--green);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.600-9 9-9 9Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.800 7.600-3.600M8.200 13.200l7.600 3.600"/></symbol>
 </svg>
 
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="#" aria-label="Montra, página inicial">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-      Montra
-    </a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#" aria-label="Montra, página inicial">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
+  <nav class="nav" aria-label="Principal">
+    <a class="iconbtn" href="#/favoritos" aria-label="Favoritos"><svg class="ic"><use href="#i-heart"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
-  </div>
-</header>
+  </nav>
+</div></header>
 
 <main>
-<!-- INÍCIO -->
 <div id="viewHome">
-  <section class="hero">
-    <div class="wrap">
-      <h1>Compra e vende na Beira.</h1>
-      <p>Anúncios de pessoas e lojas da cidade. Grátis, sem comissões.</p>
+  <section class="hero"><div class="wrap">
+    <h1>Compra e vende na Beira.</h1>
+    <p>Produtos e serviços de pessoas e lojas da cidade, num só lugar.</p>
+    <div class="searchrow">
       <form class="searchbox" role="search" id="searchForm">
         <label for="q"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Pesquisar</span></label>
-        <input id="q" type="search" placeholder="Pesquisar por nome ou descrição" autocomplete="off" enterkeyhint="search">
+        <input id="q" type="search" placeholder="Produto, descrição ou vendedor" autocomplete="off" enterkeyhint="search">
       </form>
+      <button class="fbtn" id="fToggle" type="button" aria-expanded="false" aria-controls="fPanel"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Filtros</span><b id="fCount" hidden></b></button>
     </div>
-  </section>
+    <div class="fpanel" id="fPanel" hidden>
+      <div><label for="pmin">Preço mínimo (MZN)</label><input id="pmin" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+      <div><label for="pmax">Preço máximo (MZN)</label><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="Sem limite"></div>
+      <div class="sort"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="low">Menor preço</option><option value="high">Maior preço</option></select></div>
+      <div class="fact"><button class="link" type="button" id="fClear">Limpar filtros</button><span class="hint">Aplicados automaticamente</span></div>
+    </div>
+  </div></section>
   <div class="wrap">
     <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
-    <div class="listhead"><h2>Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
-    <div class="grid" id="grid"></div>
+    <section id="seen" hidden><div class="listhead"><h2>Vistos por ti</h2></div><div class="strip" id="seenList"></div></section>
+    <div class="listhead"><h2 id="homeTitle">Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
+    <div id="homeList"></div>
   </div>
 </div>
 
-<!-- PUBLICAR -->
-<div id="viewPub" hidden>
-  <div class="wrap pub">
-    <a class="back" href="#"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Voltar aos anúncios</a>
+<div id="viewPage" hidden><div class="wrap page" id="pageBox"></div></div>
 
-    <div id="formArea">
-      <h1 id="pubTitle" tabindex="-1">Publicar anúncio</h1>
-      <p class="lead">Um anúncio novo é revisto antes de ficar visível para todos.</p>
-
-      <form id="pform" novalidate>
-        <div id="inapp" class="fmsg" hidden>Estás a usar um navegador dentro de outra aplicação. Escolher fotografias pode não funcionar aqui. Abre este endereço no Chrome.</div>
-        <div id="ferr" class="fmsg" role="alert" hidden></div>
-
-        <div class="field">
-          <span class="lbl" id="photoLbl">Fotografia</span>
-          <div id="chooser">
-            <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
-            <label class="drop" id="drop" for="photoFiles">
-              <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
-              <strong>Escolher fotografia</strong>
-              <span>Abre os Ficheiros: Imagens, Transferências... JPG, PNG ou WEBP</span>
-            </label>
-            <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
-            <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
-            <input class="vh" id="photoFiles" type="file">
-            <label class="link" id="filesBtn" for="photo" style="margin-top:8px">Galeria (pode falhar em alguns telemóveis)</label>
-          </div>
-          <div class="picked" id="picked" hidden>
-            <img id="pimg" alt="Pré-visualização da fotografia escolhida">
-            <div class="info">
-              <div class="fn" id="pname"></div>
-              <div class="sz" id="psize"></div>
-              <div class="acts">
-                <label class="link" for="photoFiles">Trocar</label>
-                <button class="link danger" type="button" id="premove">Remover</button>
-              </div>
-            </div>
-          </div>
-          <div class="hint" id="photoHint" role="status" aria-live="polite">A imagem é reduzida automaticamente antes do envio.</div>
+<div id="viewPub" hidden><div class="wrap page pub">
+  <a class="back" href="#"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Voltar aos anúncios</a>
+  <div id="formArea">
+    <h1 id="pubTitle" tabindex="-1">Publicar anúncio</h1>
+    <p class="lead">Um anúncio novo é revisto antes de ficar visível para todos.</p>
+    <form id="pform" novalidate>
+      <div id="inapp" class="fmsg" hidden>Estás a usar um navegador dentro de outra aplicação. Escolher fotografias pode não funcionar aqui. Abre este endereço no Chrome.</div>
+      <div id="ferr" class="fmsg" role="alert" hidden></div>
+      <div class="field">
+        <span class="lbl" id="photoLbl">Fotografia</span>
+        <div id="chooser">
+          <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
+          <label class="drop" id="drop" for="photoFiles"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong>Escolher fotografia</strong><span>Abre os Ficheiros: Imagens, Transferências... JPG, PNG ou WEBP</span></label>
+          <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
+          <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
+          <input class="vh" id="photoFiles" type="file">
+          <label class="link" id="filesBtn" for="photo" style="margin-top:8px">Galeria (pode falhar em alguns telemóveis)</label>
         </div>
-
-        <div class="field"><label for="name">Nome do produto</label>
-          <input id="name" maxlength="100" autocomplete="off" placeholder="Ex.: Televisor Samsung 43 polegadas"></div>
-
-        <div class="row">
-          <div class="field"><label for="price">Preço (MZN)</label>
-            <input id="price" type="number" inputmode="numeric" min="1" step="1" placeholder="5000"></div>
-          <div class="field"><label for="category">Categoria</label>
-            <select id="category"><option value="">Escolher</option></select></div>
+        <div class="picked" id="picked" hidden>
+          <img id="pimg" alt="Pré-visualização da fotografia escolhida">
+          <div class="info"><div class="fn" id="pname"></div><div class="sz" id="psize"></div>
+            <div class="pa"><label class="link" for="photoFiles">Trocar</label><button class="link danger" type="button" id="premove">Remover</button></div></div>
         </div>
-
-        <div class="field"><label for="description">Descrição</label>
-          <textarea id="description" maxlength="1500" placeholder="Estado, tamanho, marca, zona da Beira..."></textarea></div>
-
-        <div class="field"><label for="seller">Nome do vendedor ou loja</label>
-          <input id="seller" maxlength="80" autocomplete="name"></div>
-
-        <div class="field"><label for="whatsapp">WhatsApp</label>
-          <input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567" required>
-          <div class="hint">Obrigatório. Vamos enviar-te uma mensagem no WhatsApp para confirmar o anúncio.</div></div>
-
-        <div class="field">
-          <label class="agree" for="agree">
-            <input id="agree" type="checkbox">
-            <span>Declaro que o produto existe, as fotos são minhas e não vou pedir pagamento adiantado.</span>
-          </label>
-        </div>
-
-        <div class="fmsg warn">⚠️ Anúncios que peçam sinal ou pagamento antes de ver o produto são rejeitados e o número é bloqueado.</div>
-
-        <button class="btn" id="submit" type="submit" style="width:100%">Publicar anúncio</button>
-      </form>
-    </div>
-
-    <div class="done" id="done" hidden>
-      <h2 tabindex="-1" id="doneTitle">Anúncio enviado</h2>
-      <p>Vamos contactar-te no WhatsApp para confirmar o anúncio. Só fica visível depois de confirmado.</p>
-      <div class="acts">
-        <a class="btn" href="#">Ver anúncios</a>
-        <button class="btn ghost" type="button" id="another">Publicar outro</button>
+        <div class="hint" id="photoHint" role="status" aria-live="polite">A imagem é reduzida automaticamente antes do envio.</div>
       </div>
-    </div>
+      <div class="field"><label for="name">Nome do produto</label><input id="name" maxlength="100" autocomplete="off" placeholder="Ex.: Televisor Samsung 43 polegadas"></div>
+      <div class="row">
+        <div class="field"><label for="price">Preço (MZN)</label><input id="price" type="number" inputmode="numeric" min="1" step="1" placeholder="5000"></div>
+        <div class="field"><label for="category">Categoria</label><select id="category"><option value="">Escolher</option></select></div>
+      </div>
+      <div class="field"><label for="cond">Estado do produto</label><select id="cond"><option value="">Não indicar</option><option>Novo</option><option>Usado</option></select></div>
+      <div class="field"><label for="description">Descrição</label><textarea id="description" maxlength="1500" placeholder="Marca, tamanho, defeitos, zona da Beira..."></textarea></div>
+      <div class="field"><label for="seller">Nome do vendedor ou loja</label><input id="seller" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="whatsapp">WhatsApp</label><input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567" required>
+        <div class="hint">Obrigatório. Vamos enviar-te uma mensagem no WhatsApp para confirmar o anúncio.</div></div>
+      <div class="field"><label class="agree" for="agree"><input id="agree" type="checkbox"><span>Declaro que o produto existe, as fotos são minhas e não vou pedir pagamento adiantado.</span></label></div>
+      <div class="fmsg warn">⚠️ Anúncios que peçam sinal ou pagamento antes de ver o produto são rejeitados e o número é bloqueado.</div>
+      <button class="btn full" id="submit" type="submit">Publicar anúncio</button>
+    </form>
   </div>
-</div>
+  <div class="done" id="done" hidden>
+    <h2 tabindex="-1" id="doneTitle">Anúncio enviado</h2>
+    <p>Vamos contactar-te no WhatsApp para confirmar o anúncio. Só fica visível depois de confirmado.</p>
+    <div class="acts"><a class="btn" href="#">Ver anúncios</a><button class="btn ghost" type="button" id="another">Publicar outro</button></div>
+  </div>
+</div></div>
 </main>
 
-<dialog id="detail" aria-labelledby="dName"></dialog>
-
-<footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>Viu uma burla? <a href="https://wa.me/258834528630" rel="noopener noreferrer">Fale connosco no WhatsApp</a>.</div></footer>
+  <div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
+<footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
+Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
 <script>
 "use strict";
@@ -264,17 +256,13 @@ const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
 const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
-const MAX_ORIGINAL = 30 * 1024 * 1024;   // ficheiro escolhido
-const MAX_SIDE = 1100;                   // lado maior após redução
-const OK_EXT = ["jpg","jpeg","png","webp"];
-
-// Frases que indicam pedido de pagamento antes de ver o produto (comparadas sem acentos e em minúsculas)
+const MONTRA_WA = "258835589644";            // WhatsApp oficial da Montra (não é o dos vendedores)
+const PAGE = 24, MAX_ORIGINAL = 30 * 1048576, MAX_SIDE = 1100, OK_EXT = ["jpg","jpeg","png","webp"];
+const COLS = "id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
 const SUSPECT = /(pagar sinal|sinal primeiro|pagamento adiantado|pagamento antecipado|pagar antes|pague antes|transferencia primeiro|deposito primeiro|enviar dinheiro)/;
 
-// Se a biblioteca não carregar (rede lenta/bloqueada), o resto da página continua a funcionar.
 let db = null;
-try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
-catch (e) { console.error("Supabase não carregou:", e); }
+try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error("Supabase não carregou:", e); }
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 
@@ -292,382 +280,377 @@ function h(tag, props = {}, ...kids) {
   return e;
 }
 function icon(name) {
-  const s = document.createElementNS(NS, "svg");
-  s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
-  const u = document.createElementNS(NS, "use");
-  u.setAttribute("href", "#i-" + name); s.appendChild(u);
-  return s;
+  const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(NS, "use"); u.setAttribute("href", "#i-" + name); s.appendChild(u); return s;
 }
 const fold = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
 const mb = b => (b / 1048576).toFixed(2).replace(".", ",") + " MB";
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
+const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : null; };
+$("footWa").href = "https://wa.me/" + MONTRA_WA + "?text=" + encodeURIComponent("Olá, preciso de ajuda com o Montra.");
 
 function waLink(raw, productName) {
   let d = String(raw || "").replace(/\D/g, "");
   if (d.startsWith("00")) d = d.slice(2);
-  if (d.length === 9) d = "258" + d;          // número local moçambicano
+  if (d.length === 9) d = "258" + d;
   if (d.length < 11 || d.length > 14) return "";
-  const text = encodeURIComponent("Olá, vi o anúncio «" + productName + "» no Montra.");
-  return "https://wa.me/" + d + "?text=" + text;
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent("Olá, vi o anúncio «" + productName + "» no Montra.");
 }
 function friendly(err) {
   const m = String(err && (err.message || err) || "");
   if (/whatsapp_obrigatorio/i.test(m)) return "O número de WhatsApp é obrigatório. Indica um número válido.";
-  if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio por regras de segurança. Verifica as políticas do Supabase (Storage e tabela products).";
-  if (/anonymous/i.test(m)) return "O início de sessão anónimo não está ativo no Supabase.";
+  if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio. Tenta de novo; se continuar, contacta a Montra no WhatsApp.";
+  if (/anonymous/i.test(m)) return "Não foi possível iniciar a sessão. Tenta de novo mais tarde.";
   if (/Failed to fetch|NetworkError|network/i.test(m)) return "Sem ligação à internet. Verifica a rede e tenta de novo.";
   if (/payload too large|exceeded/i.test(m)) return "A imagem é demasiado grande para o servidor.";
-  return m || "Ocorreu um erro inesperado. Tenta de novo.";
+  return "Ocorreu um erro inesperado. Tenta de novo.";
+}
+function toast(t) { const e = h("div", { class: "toast", role: "status", text: t }); document.body.append(e); setTimeout(() => e.remove(), 2400); }
+// Estado novo/usado é guardado no início da descrição ("Estado: Usado"), sem alterar a base de dados.
+function parseDesc(d) {
+  const m = /^Estado:\s*(Novo|Usado)\s*\n?/i.exec(d || "");
+  return m ? { cond: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), text: d.slice(m[0].length) } : { cond: "", text: d || "" };
 }
 
-/* ---------- estado ---------- */
-let all = [], loaded = false, loadFailed = false;
-let query = "", cat = "";
+/* ---------- armazenamento local (favoritos, histórico) ---------- */
+const store = {
+  get(k) { try { const v = JSON.parse(localStorage.getItem("montra-" + k) || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } },
+  set(k, v) { try { localStorage.setItem("montra-" + k, JSON.stringify(v)); } catch {} }
+};
+const isFav = id => store.get("fav").includes(String(id));
+function toggleFav(id) {
+  id = String(id); let f = store.get("fav");
+  const was = f.includes(id);
+  f = was ? f.filter(x => x !== id) : [id, ...f]; store.set("fav", f);
+  toast(was ? "Removido dos favoritos" : "Guardado nos favoritos"); return !was;
+}
+function pushSeen(id) { id = String(id); store.set("seen", [id, ...store.get("seen").filter(x => x !== id)].slice(0, 20)); }
 
-/* ---------- categorias e chips ---------- */
+async function share(title, url) {
+  try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copiado"); }
+  catch { window.prompt("Copia este link:", url); }
+}
+const pageUrl = hash => location.origin + location.pathname + hash;
+
+/* ---------- cartões e lista com "Carregar mais" ---------- */
+function favBtn(id) {
+  const b = h("button", { class: "fav", type: "button", "aria-pressed": String(isFav(id)), "aria-label": "Favorito" }, icon("heart"));
+  b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); b.setAttribute("aria-pressed", String(toggleFav(id))); if (route.fav) route.fav(); });
+  return b;
+}
+function thumb(p, cls) {
+  const img = h("img", { class: cls, src: safeUrl(p.image_url), alt: "", loading: "lazy", decoding: "async" });
+  img.addEventListener("error", () => { img.removeAttribute("src"); img.style.visibility = "hidden"; }, { once: true });
+  return img;
+}
+function card(p) {
+  const wa = waLink(p.whatsapp, p.name), d = parseDesc(p.description);
+  return h("article", { class: "card" },
+    h("a", { class: "card-main", href: "#/produto/" + encodeURIComponent(p.id), "aria-label": p.name + ", " + money(p.price_mzn) },
+      h("div", { class: "thumbbox" }, thumb(p, "thumb"), d.cond && h("span", { class: "badge" + (d.cond === "Usado" ? " used" : ""), text: d.cond })),
+      h("div", { class: "price", text: money(p.price_mzn) }),
+      h("div", { class: "name", text: p.name }),
+      h("div", { class: "meta", text: p.category + " · " + (p.seller_name || "") })),
+    favBtn(p.id),
+    wa && h("a", { class: "contact", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"));
+}
+
+// fetcher(from, to) devolve {data, error}. Carrega por páginas e mostra "Carregar mais".
+function mountList(box, fetcher, empty, onCount) {
+  let from = 0, items = 0, token = {}; const my = token;
+  box.replaceChildren();
+  const grid = h("div", { class: "grid" }), more = h("div", { class: "more", hidden: true });
+  box.append(grid, more);
+  async function next() {
+    if (!db) return fail("Não foi possível ligar ao servidor.");
+    const first = from === 0;
+    if (first) for (let i = 0; i < 4; i++) grid.append(h("div", { class: "skel", "aria-hidden": "true" }));
+    more.hidden = true;
+    const { data, error } = await fetcher(from, from + PAGE - 1);
+    if (my !== token) return;
+    if (first) grid.replaceChildren();
+    if (error) { console.error(error); return fail(); }
+    (data || []).forEach(p => grid.append(card(p)));
+    items += (data || []).length; from += PAGE;
+    if (onCount) onCount(items, (data || []).length === PAGE);
+    if (!items) grid.append(empty());
+    more.replaceChildren(h("button", { class: "btn ghost", type: "button", text: "Carregar mais", onclick: next }));
+    more.hidden = (data || []).length < PAGE;
+  }
+  function fail(msg) {
+    grid.querySelectorAll(".skel").forEach(e => e.remove());
+    grid.append(h("div", { class: "state" }, h("h3", { text: "Não foi possível carregar os anúncios" }),
+      h("p", { text: msg || "Verifica a ligação à internet e tenta de novo." }),
+      h("button", { class: "btn", type: "button", text: "Tentar de novo", onclick: () => mountList(box, fetcher, empty, onCount) })));
+  }
+  next();
+  return { stop() { token = null; } };
+}
+const emptyState = (t, p, extra) => () => h("div", { class: "state" }, h("h3", { text: t }), h("p", { text: p }), extra);
+
+/* ---------- início: filtros no servidor ---------- */
+let cat = "", query = "", timer = null, homeList = null;
 CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
 function drawChips() {
   const box = $("chips"); box.replaceChildren();
   ["Todas", ...CATEGORIES].forEach(c => {
     const val = c === "Todas" ? "" : c;
-    box.append(h("button", {
-      class: "chip", type: "button", text: c, "aria-pressed": String(cat === val),
-      onclick: () => { cat = val; drawChips(); drawList(); }
-    }));
+    box.append(h("button", { class: "chip", type: "button", text: c, "aria-pressed": String(cat === val), onclick: () => { cat = val; drawChips(); refresh(); } }));
   });
 }
+function homeFetcher() {
+  const min = num($("pmin").value), max = num($("pmax").value), sort = $("sort").value;
+  const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\s+/g, " ");
+  return (a, b) => {
+    let r = db.from("products").select(COLS).eq("status", "approved");
+    if (cat) r = r.eq("category", cat);
+    if (min != null) r = r.gte("price_mzn", min);
+    if (max != null) r = r.lte("price_mzn", max);
+    if (q) r = r.or("name.ilike.%" + q + "%,description.ilike.%" + q + "%,seller_name.ilike.%" + q + "%");
+    r = sort === "low" ? r.order("price_mzn", { ascending: true }) : sort === "high" ? r.order("price_mzn", { ascending: false }) : r.order("created_at", { ascending: false });
+    return r.order("id").range(a, b);
+  };
+}
+function clearFilters() { query = ""; cat = ""; $("q").value = ""; $("pmin").value = ""; $("pmax").value = ""; $("sort").value = "new"; drawChips(); refresh(); }
+function updateFilterBadge() {
+  const n = ($("pmin").value ? 1 : 0) + ($("pmax").value ? 1 : 0) + ($("sort").value !== "new" ? 1 : 0), b = $("fCount");
+  b.textContent = n; b.hidden = !n;
+}
+$("fToggle").addEventListener("click", () => { const p = $("fPanel"); p.hidden = !p.hidden; $("fToggle").setAttribute("aria-expanded", String(!p.hidden)); });
+$("fClear").addEventListener("click", () => { $("pmin").value = ""; $("pmax").value = ""; $("sort").value = "new"; refresh(); });
+function refresh() {
+  updateFilterBadge();
+  if (homeList) homeList.stop();
+  const filtered = cat || query.trim() || $("pmin").value || $("pmax").value || $("sort").value !== "new";
+  $("homeTitle").textContent = filtered ? "Resultados" : "Anúncios recentes";
+  homeList = mountList($("homeList"), homeFetcher(),
+    emptyState(filtered ? "Nenhum resultado" : "Ainda não há anúncios", filtered ? "Tenta outra palavra, categoria ou intervalo de preço." : "Os anúncios aprovados aparecem aqui. Publica o primeiro.",
+      filtered ? h("button", { class: "btn ghost", type: "button", text: "Limpar filtros", onclick: clearFilters }) : h("a", { class: "btn", href: "#anunciar", text: "Publicar anúncio" })),
+    (n, maybeMore) => { $("count").textContent = n + (maybeMore ? "+" : "") + (n === 1 ? " anúncio" : " anúncios"); });
+}
+const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 350); };
+$("q").addEventListener("input", e => { query = e.target.value; later(); });
+["pmin", "pmax"].forEach(i => $(i).addEventListener("input", later));
+$("sort").addEventListener("change", refresh);
+$("searchForm").addEventListener("submit", e => { e.preventDefault(); $("q").blur(); refresh(); });
 
-/* ---------- lista ---------- */
-async function loadProducts() {
-  loadFailed = false; drawList();
-  if (!db) { loadFailed = true; loaded = true; drawList(); return; }
-  const { data, error } = await db.from("products")
-    .select("id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
-    .eq("status", "approved").order("created_at", { ascending: false }).limit(200);
-  if (error) { console.error(error); loadFailed = true; loaded = true; }
-  else { all = data || []; loaded = true; }
-  drawList();
+async function drawSeen() {
+  const ids = store.get("seen").slice(0, 10), box = $("seenList");
+  if (!ids.length || !db) { $("seen").hidden = true; return; }
+  const { data } = await db.from("products").select(COLS).eq("status", "approved").in("id", ids);
+  if (!data || !data.length) { $("seen").hidden = true; return; }
+  data.sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)));
+  box.replaceChildren(...data.map(card)); $("seen").hidden = false;
 }
 
-function drawList() {
-  const grid = $("grid"); grid.replaceChildren();
-  const count = $("count");
+/* ---------- páginas: produto, vendedor, favoritos ---------- */
+const page = $("pageBox");
+const backLink = () => h("a", { class: "back", href: "#" }, icon("back"), "Voltar aos anúncios");
+let activeList = null;
 
-  if (!loaded) {
-    count.textContent = "";
-    for (let i = 0; i < 4; i++) grid.append(h("div", { class: "skel", "aria-hidden": "true" }));
-    return;
-  }
-  if (loadFailed) {
-    count.textContent = "";
-    grid.append(h("div", { class: "state" },
-      h("h3", { text: "Não foi possível carregar os anúncios" }),
-      h("p", { text: "Verifica a ligação à internet e tenta de novo." }),
-      h("button", { class: "btn", type: "button", text: "Tentar de novo", onclick: loadProducts })));
-    return;
-  }
-  if (!all.length) {
-    count.textContent = "";
-    grid.append(h("div", { class: "state" },
-      h("h3", { text: "Ainda não há anúncios" }),
-      h("p", { text: "Os anúncios aprovados aparecem aqui. Publica o primeiro." }),
-      h("a", { class: "btn", href: "#anunciar", text: "Publicar anúncio" })));
-    return;
-  }
-  const q = fold(query).trim();
-  const list = all.filter(p => (!cat || p.category === cat) && (!q || fold(p.name + " " + p.description).includes(q)));
-  count.textContent = list.length + (list.length === 1 ? " anúncio" : " anúncios");
-
-  if (!list.length) {
-    grid.append(h("div", { class: "state" },
-      h("h3", { text: "Nenhum resultado" }),
-      h("p", { text: "Tenta outra palavra ou outra categoria." }),
-      h("button", { class: "btn ghost", type: "button", text: "Limpar filtros", onclick: () => {
-        query = ""; cat = ""; $("q").value = ""; drawChips(); drawList();
-      } })));
-    return;
-  }
-  list.forEach(p => grid.append(card(p)));
-}
-
-function card(p) {
-  const wa = waLink(p.whatsapp, p.name);
-  return h("article", { class: "card" },
-    h("button", { class: "card-main", type: "button", onclick: () => openDetail(p), "aria-label": p.name + ", " + money(p.price_mzn) + ". Ver detalhes" },
-      h("img", { class: "thumb", src: safeUrl(p.image_url), alt: "", loading: "lazy", decoding: "async" }),
+async function showProduct(id) {
+  page.replaceChildren(backLink(), h("div", { class: "skel", style: "max-width:420px" }));
+  let p = null;
+  if (db) { const r = await db.from("products").select(COLS).eq("id", id).eq("status", "approved").maybeSingle(); if (r.error) console.error(r.error); p = r.data; }
+  if (!p) { page.replaceChildren(backLink(), h("div", { class: "state" }, h("h3", { text: "Anúncio não encontrado" }), h("p", { text: "Pode ter sido removido ou ainda não ter sido aprovado." }), h("a", { class: "btn", href: "#", text: "Ver anúncios" }))); return; }
+  pushSeen(p.id); document.title = p.name + " — Montra";
+  const wa = waLink(p.whatsapp, p.name), d = parseDesc(p.description), url = pageUrl("#/produto/" + encodeURIComponent(p.id));
+  const fav = h("button", { class: "btn ghost", type: "button", "aria-pressed": String(isFav(p.id)) });
+  const paintFav = () => { fav.replaceChildren(icon("heart"), isFav(p.id) ? "Guardado" : "Guardar"); fav.setAttribute("aria-pressed", String(isFav(p.id))); };
+  fav.addEventListener("click", () => { toggleFav(p.id); paintFav(); }); paintFav();
+  const reportUrl = "https://wa.me/" + MONTRA_WA + "?text=" + encodeURIComponent("Quero denunciar o anúncio «" + p.name + "»: " + url);
+  const img = h("img", { src: safeUrl(p.image_url), alt: p.name });
+  img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true });
+  page.replaceChildren(backLink(), h("div", { class: "pd" }, img,
+    h("div", {},
       h("div", { class: "price", text: money(p.price_mzn) }),
-      h("div", { class: "name", text: p.name }),
-      h("div", { class: "meta", text: p.category }),
-      h("div", { class: "meta", text: p.seller_name })),
-    wa && h("a", { class: "contact", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"));
+      h("h1", { text: p.name }),
+      h("dl", {}, h("dt", { text: "Categoria" }), h("dd", { text: p.category }),
+        d.cond && [h("dt", { text: "Estado" }), h("dd", { text: d.cond })],
+        h("dt", { text: "Vendedor" }), h("dd", {}, p.seller_name || "—"),
+        h("dt", { text: "Publicado" }), h("dd", { text: new Date(p.created_at).toLocaleDateString("pt-MZ") })),
+      h("p", { class: "desc", text: d.text }),
+      h("div", { class: "acts" },
+        wa ? h("a", { class: "btn", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar no WhatsApp") : h("div", { class: "hint", text: "O vendedor não indicou contacto." }),
+        fav, h("button", { class: "btn ghost", type: "button", onclick: () => share(p.name + " — " + money(p.price_mzn), url) }, icon("share"), "Partilhar")),
+      p.whatsapp && h("a", { class: "btn ghost full", href: "#/vendedor/" + encodeURIComponent(p.whatsapp), text: "Ver todos os anúncios de " + (p.seller_name || "este vendedor"), style: "margin-bottom:12px" }),
+      h("div", { class: "trust" }, "Não pagues antes de ver o produto. Encontra o vendedor num local público. ", h("a", { href: reportUrl, target: "_blank", rel: "noopener noreferrer", text: "Denunciar este anúncio" })))));
 }
 
-/* ---------- detalhes ---------- */
-function openDetail(p) {
-  const d = $("detail"), wa = waLink(p.whatsapp, p.name);
-  d.replaceChildren(
-    h("button", { class: "dcl", type: "button", "aria-label": "Fechar", onclick: () => d.close() }, icon("close")),
-    h("img", { class: "dimg", src: safeUrl(p.image_url), alt: p.name }),
-    h("div", { class: "dbody" },
-      h("div", { class: "price", text: money(p.price_mzn) }),
-      h("h2", { id: "dName", text: p.name }),
-      h("dl", {},
-        h("dt", { text: "Categoria" }), h("dd", { text: p.category }),
-        h("dt", { text: "Vendedor" }), h("dd", { text: p.seller_name })),
-      h("p", { text: p.description }),
-      wa ? h("a", { class: "btn", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar no WhatsApp")
-         : h("div", { class: "hint", text: "O vendedor não indicou contacto." })));
-  d.showModal();
-}
-$("detail").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-
-/* ---------- pesquisa ---------- */
-$("q").addEventListener("input", e => { query = e.target.value; drawList(); });
-$("searchForm").addEventListener("submit", e => { e.preventDefault(); $("q").blur(); });
-
-/* ---------- fotografia ---------- */
-let busy = false;
-let photo = null;      // { blob, name, size, url }
-let picking = 0;       // token para ignorar leituras antigas
-
-function photoHint(text, isErr) {
-  const el = $("photoHint");
-  el.textContent = text; el.style.color = isErr ? "var(--err)" : "";
+function showSeller(key) {
+  const name = "Vendedor";
+  const head = h("div", { class: "shead" }, h("h1", { text: name }), h("div", { class: "meta", id: "sMeta", text: "A carregar..." }), h("div", { class: "acts", style: "margin-top:12px" },
+    waLink(key, "o seu perfil") && h("a", { class: "btn", href: waLink(key, "um dos seus produtos"), target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"),
+    h("button", { class: "btn ghost", type: "button", onclick: () => share("Anúncios na Montra", pageUrl("#/vendedor/" + encodeURIComponent(key))) }, icon("share"), "Partilhar perfil")));
+  const box = h("div");
+  page.replaceChildren(backLink(), head, box);
+  activeList = mountList(box, (a, b) => db.from("products").select(COLS).eq("status", "approved").eq("whatsapp", key).order("created_at", { ascending: false }).range(a, b),
+    emptyState("Sem anúncios", "Este vendedor não tem anúncios visíveis.", h("a", { class: "btn", href: "#", text: "Ver anúncios" })),
+    n => { $("sMeta").textContent = n + (n === 1 ? " anúncio ativo" : " anúncios ativos"); });
+  if (db) db.from("products").select("seller_name").eq("status", "approved").eq("whatsapp", key).limit(1).then(r => { if (r.data && r.data[0]) head.querySelector("h1").textContent = r.data[0].seller_name; });
 }
 
-function extOf(name) { return (String(name).split(".").pop() || "").toLowerCase(); }
-
-function decodeImage(file) {
-  if ("createImageBitmap" in window) {
-    return createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file));
-  }
-  return decodeViaTag(file);
+function showFavs() {
+  const ids = store.get("fav"), box = h("div");
+  page.replaceChildren(backLink(), h("div", { class: "listhead" }, h("h2", { text: "Favoritos" }), h("span", { text: "Guardados neste telemóvel" })), box);
+  if (!ids.length) { box.append(emptyState("Ainda não tens favoritos", "Toca no coração de um anúncio para o guardares aqui.", h("a", { class: "btn", href: "#", text: "Ver anúncios" }))()); return; }
+  activeList = mountList(box, (a, b) => db.from("products").select(COLS).eq("status", "approved").in("id", ids.slice(a, b + 1)),
+    emptyState("Favoritos indisponíveis", "Os anúncios guardados já não estão visíveis.", h("a", { class: "btn", href: "#", text: "Ver anúncios" })));
 }
+
+/* ---------- fotografia (inalterado na lógica) ---------- */
+let busy = false, photo = null, picking = 0;
+const photoHint = (t, err) => { const el = $("photoHint"); el.textContent = t; el.style.color = err ? "var(--err)" : ""; };
+const extOf = n => (String(n).split(".").pop() || "").toLowerCase();
 function decodeViaTag(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
-    img.src = url;
-  });
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); }; img.src = url; });
 }
-
+const decodeImage = file => "createImageBitmap" in window ? createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file)) : decodeViaTag(file);
 async function prepare(file) {
   const type = (file.type || "").toLowerCase(), ext = extOf(file.name);
-  // Aceitar qualquer imagem: o navegador tenta abri-la. Só recusa se não conseguir decodificar.
-  if (type && !/^image\//.test(type) && !OK_EXT.includes(ext))
-    throw new Error("Isto não parece ser uma imagem. Escolhe uma fotografia JPG, PNG ou WEBP.");
+  if (type && !/^image\//.test(type) && !OK_EXT.includes(ext)) throw new Error("Isto não parece ser uma imagem. Escolhe uma fotografia JPG, PNG ou WEBP.");
   if (!file.size) throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
   if (file.size > MAX_ORIGINAL) throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 30 MB.");
-
   let src;
-  try { src = await decodeImage(file); }
-  catch {
-    const raro = /heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext);
-    throw new Error(raro
-      ? "O navegador não consegue abrir este formato de imagem (HEIC/AVIF). Escolhe uma fotografia em JPG ou PNG, ou tira uma nova com o botão da câmara."
+  try { src = await decodeImage(file); } catch {
+    throw new Error(/heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext)
+      ? "O navegador não consegue abrir este formato (HEIC/AVIF). Escolhe uma fotografia em JPG ou PNG, ou tira uma nova com a câmara."
       : "Não foi possível abrir esta imagem. Tenta outra fotografia.");
   }
-
-  const w = src.width || src.naturalWidth, hgt = src.height || src.naturalHeight;
-  const k = Math.min(1, MAX_SIDE / Math.max(w, hgt));
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hgt * k));
-  const g = c.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(src, 0, 0, c.width, c.height);
+  const w = src.width || src.naturalWidth, hh = src.height || src.naturalHeight, k = Math.min(1, MAX_SIDE / Math.max(w, hh));
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
   if (src.close) src.close();
-
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
-  c.width = c.height = 0;                              // liberta memória do canvas
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8)); c.width = c.height = 0;
   if (!blob) throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
   return blob;
 }
-
-function clearPhoto() {
-  if (photo) URL.revokeObjectURL(photo.url);
-  photo = null; picking++;
-  $("picked").hidden = true; $("chooser").hidden = false;
-  $("pimg").removeAttribute("src");
-}
-
+function clearPhoto() { if (photo) URL.revokeObjectURL(photo.url); photo = null; picking++; $("picked").hidden = true; $("chooser").hidden = false; $("pimg").removeAttribute("src"); }
+const pickedInput = () => [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]);
 async function onPick() {
-  const input = pickedInput();
-  const file = input && input.files[0];
+  const input = pickedInput(), file = input && input.files[0];
   if (!file || busy) return;
-  busy = true;
-  try { sessionStorage.removeItem("montra-picking"); } catch {}                     // cancelado: mantém a seleção anterior
-  const token = ++picking;
-  photoHint("A preparar fotografia...", false);
+  busy = true; try { sessionStorage.removeItem("montra-picking"); } catch {}
+  const token = ++picking; photoHint("A preparar fotografia...", false);
   try {
-    const blob = await prepare(file);
-    if (token !== picking) return;
+    const blob = await prepare(file); if (token !== picking) return;
     if (photo) URL.revokeObjectURL(photo.url);
     photo = { blob, name: file.name || "fotografia.jpg", size: blob.size, url: URL.createObjectURL(blob) };
-    $("pimg").src = photo.url;
-    $("pname").textContent = photo.name;
-    $("psize").textContent = mb(photo.size) + " depois de reduzida";
-    $("picked").hidden = false; $("chooser").hidden = true;
-    photoHint("Fotografia pronta.", false);
-  } catch (err) {
-    if (token !== picking) return;
-    console.warn("Fotografia:", err);
-    photoHint(err.message, true);
-  } finally {
-    input.value = ""; busy = false;                    // permite escolher o mesmo ficheiro outra vez
-  }
+    $("pimg").src = photo.url; $("pname").textContent = photo.name; $("psize").textContent = mb(photo.size) + " depois de reduzida";
+    $("picked").hidden = false; $("chooser").hidden = true; photoHint("Fotografia pronta.", false);
+  } catch (err) { if (token === picking) { console.warn("Fotografia:", err); photoHint(err.message, true); } }
+  finally { input.value = ""; busy = false; }
 }
-$("photo").addEventListener("change", onPick);
-$("photo").addEventListener("input", onPick);
-$("photoCam").addEventListener("change", onPick);
-$("photoCam").addEventListener("input", onPick);
-$("photoFiles").addEventListener("change", onPick);
-$("photoFiles").addEventListener("input", onPick);
-function pickedInput() { return [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]); }
-// Alguns navegadores Android não disparam "change": voltar a verificar quando a página recupera o foco.
-function recheck() { [300, 1200, 3000].forEach(t => setTimeout(() => { if (pickedInput()) onPick(); }, t)); }
-window.addEventListener("focus", recheck);
-window.addEventListener("pageshow", recheck);
+["photo", "photoCam", "photoFiles"].forEach(id => { $(id).addEventListener("change", onPick); $(id).addEventListener("input", onPick); });
+const recheck = () => [300, 1200, 3000].forEach(t => setTimeout(() => { if (pickedInput()) onPick(); }, t));
+window.addEventListener("focus", recheck); window.addEventListener("pageshow", recheck);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
-// Marcar que o seletor foi aberto, para detetar se a página recarrega.
-["drop", "camBtn", "filesBtn"].forEach(id => $(id).addEventListener("click", () => {
-  try { sessionStorage.setItem("montra-picking", "1"); } catch {}
-}));
+["drop", "camBtn", "filesBtn"].forEach(id => $(id).addEventListener("click", () => { try { sessionStorage.setItem("montra-picking", "1"); } catch {} }));
 $("premove").addEventListener("click", () => { clearPhoto(); photoHint("Fotografia removida. Escolhe outra.", false); $("photo").focus(); });
 
-/* ---------- rascunho (sobrevive se o Android recarregar a página) ---------- */
-const FIELDS = ["name", "price", "category", "description", "seller", "whatsapp"];
-function saveDraft() {
-  try { sessionStorage.setItem("montra-draft", JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch {}
-}
-function restoreDraft() {
-  try {
-    const d = JSON.parse(sessionStorage.getItem("montra-draft") || "null");
-    if (d) FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
-  } catch {}
-}
-function clearDraft() { try { sessionStorage.removeItem("montra-draft"); } catch {} }
+/* ---------- rascunho ---------- */
+const FIELDS = ["name", "price", "category", "cond", "description", "seller", "whatsapp"];
+const saveDraft = () => { try { sessionStorage.setItem("montra-draft", JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch {} };
+try { const d = JSON.parse(sessionStorage.getItem("montra-draft") || "null"); if (d) FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; }); } catch {}
 FIELDS.forEach(f => $(f).addEventListener("input", saveDraft));
-restoreDraft();
 
 /* ---------- publicação ---------- */
 function showErrors(list) {
   const box = $("ferr"); box.replaceChildren();
   if (!list.length) { box.hidden = true; return; }
-  box.append(list.length === 1 ? document.createTextNode(list[0])
-    : h("div", {}, "Corrige os seguintes pontos:", h("ul", {}, list.map(t => h("li", { text: t })))));
-  box.hidden = false;
-  box.scrollIntoView({ block: "center", behavior: "smooth" });
+  box.append(list.length === 1 ? document.createTextNode(list[0]) : h("div", {}, "Corrige os seguintes pontos:", h("ul", {}, list.map(t => h("li", { text: t })))));
+  box.hidden = false; box.scrollIntoView({ block: "center", behavior: "smooth" });
 }
-
 function validate() {
   const e = [];
   if (!photo) e.push("Escolhe uma fotografia do produto.");
-  if (!$("name").value.trim()) e.push("Indica o nome do produto.");
+  if ($("name").value.trim().length < 3) e.push("Indica o nome do produto (mínimo 3 letras).");
   const price = Number($("price").value);
-  if (!Number.isFinite(price) || price < 1) e.push("Indica um preço válido em MZN.");
+  if (!Number.isFinite(price) || price < 1 || price > 1e9) e.push("Indica um preço válido em MZN.");
   if (!CATEGORIES.includes($("category").value)) e.push("Escolhe uma categoria.");
   if ($("description").value.trim().length < 10) e.push("Escreve uma descrição com pelo menos 10 caracteres.");
-  if (!$("seller").value.trim()) e.push("Indica o nome do vendedor ou da loja.");
+  if ($("seller").value.trim().length < 2) e.push("Indica o nome do vendedor ou da loja.");
   if (!waLink($("whatsapp").value.trim(), "x")) e.push("Indica um número de WhatsApp válido. Exemplo: 84 123 4567.");
-  if (SUSPECT.test(fold($("name").value + " " + $("description").value)))
-    e.push("Não são permitidos anúncios que peçam pagamento antes de ver o produto. Remove essa frase.");
+  if (SUSPECT.test(fold($("name").value + " " + $("description").value))) e.push("Não são permitidos anúncios que peçam pagamento antes de ver o produto. Remove essa frase.");
   if (!$("agree").checked) e.push("Aceita a declaração antes de publicar.");
   return e;
 }
-
 async function ensureUser() {
-  if (!db) throw new Error("Não foi possível ligar ao servidor (a biblioteca não carregou). Verifica a internet e recarrega a página.");
-  const { data } = await db.auth.getUser();           // confirma a sessão no servidor
+  if (!db) throw new Error("Não foi possível ligar ao servidor. Verifica a internet e recarrega a página.");
+  const { data } = await db.auth.getUser();
   if (data && data.user) return data.user;
-  await db.auth.signOut().catch(() => {});            // sessão antiga/expirada: começar de novo
+  await db.auth.signOut().catch(() => {});
   const r = await db.auth.signInAnonymously();
   if (r.error) throw r.error;
   if (!r.data.user) throw new Error("Não foi possível iniciar a sessão.");
   return r.data.user;
 }
+const adKey = () => fold($("name").value).replace(/\s+/g, " ").trim() + "|" + $("whatsapp").value.replace(/\D/g, "").slice(-9);
 
 $("pform").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const errors = validate(); showErrors(errors);
-  if (errors.length) return;
+  const errors = validate(); showErrors(errors); if (errors.length) return;
+  const key = adKey();
+  if (store.get("sent").includes(key)) return showErrors(["Já enviaste um anúncio igual a partir deste telemóvel. Aguarda a confirmação no WhatsApp."]);
 
-  const btn = $("submit"); btn.disabled = true; btn.textContent = "A enviar fotografia...";
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "A verificar...";
   let path = null;
   try {
     const user = await ensureUser();
-    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-    path = user.id + "/" + id + ".jpg";            // pasta própria: exigido pela política RLS
-
+    const dup = await db.from("products").select("id").eq("whatsapp", $("whatsapp").value.trim()).ilike("name", $("name").value.trim().replace(/[%_,()]/g, " ")).limit(1);
+    if (dup.data && dup.data.length) throw Object.assign(new Error("dup"), { dup: true });
+    btn.textContent = "A enviar fotografia...";
+    const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+    path = user.id + "/" + id + ".jpg";
     const up = await db.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg", upsert: false });
-    if (up.error) { up.error.step = "fotografia"; throw up.error; }
+    if (up.error) throw up.error;
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
-
     btn.textContent = "A guardar anúncio...";
+    const cond = $("cond").value, desc = (cond ? "Estado: " + cond + "\n" : "") + $("description").value.trim();
     const ins = await db.from("products").insert({
-      name: $("name").value.trim(),
-      description: $("description").value.trim(),
-      price_mzn: Number($("price").value),
-      category: $("category").value,
-      image_url: pub.publicUrl,
-      seller_name: $("seller").value.trim(),
-      whatsapp: $("whatsapp").value.trim(),
-      status: "pending"                              // nunca "approved" a partir do site
+      name: $("name").value.trim(), description: desc, price_mzn: Number($("price").value), category: $("category").value,
+      image_url: pub.publicUrl, seller_name: $("seller").value.trim(), whatsapp: $("whatsapp").value.trim(), status: "pending"
     });
-    if (ins.error) { ins.error.step = "anúncio"; throw ins.error; }
-
-    $("pform").reset(); clearPhoto(); clearDraft();
+    if (ins.error) throw ins.error;
+    store.set("sent", [key, ...store.get("sent")].slice(0, 30));
+    $("pform").reset(); clearPhoto(); try { sessionStorage.removeItem("montra-draft"); } catch {}
     photoHint("A imagem é reduzida automaticamente antes do envio.", false);
-    $("formArea").hidden = true; $("done").hidden = false;
-    $("doneTitle").focus(); window.scrollTo(0, 0);
+    $("formArea").hidden = true; $("done").hidden = false; $("doneTitle").focus(); window.scrollTo(0, 0);
   } catch (err) {
     console.error("Erro ao publicar:", err);
-    if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});   // tenta limpar; ignora se a política não permitir
-    showErrors([friendly(err) + " (" + (err.step || "ligação") + ": " + (err.message || "") + ")"]);
-  } finally {
-    btn.disabled = false; btn.textContent = "Publicar anúncio";
-  }
+    if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});
+    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp." : friendly(err)]);
+  } finally { btn.disabled = false; btn.textContent = "Publicar anúncio"; }
 });
 $("another").addEventListener("click", () => { $("done").hidden = true; $("formArea").hidden = false; $("pubTitle").focus(); });
 
-/* ---------- navegação (#anunciar) ---------- */
-function route() {
-  const pub = location.hash === "#anunciar";
-  $("viewPub").hidden = !pub; $("viewHome").hidden = pub;
-  if ($("detail").open) $("detail").close();
-  if (pub) { $("done").hidden = true; $("formArea").hidden = false; }
+/* ---------- navegação ---------- */
+const route = { fav: null };
+function go() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  const view = parts[0];
+  if (activeList) { activeList.stop(); activeList = null; }
+  route.fav = null; document.title = "Montra — Compra e venda na Beira";
+  $("viewHome").hidden = !!view; $("viewPub").hidden = view !== "anunciar";
+  $("viewPage").hidden = !["produto", "vendedor", "favoritos"].includes(view);
+  if (view === "anunciar") { $("done").hidden = true; $("formArea").hidden = false; }
+  else if (view === "produto" && parts[1]) showProduct(parts[1]);
+  else if (view === "vendedor" && parts[1]) showSeller(parts[1]);
+  else if (view === "favoritos") showFavs();
+  else if (view) { location.hash = ""; return; }
+  else drawSeen();
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", go);
 
-drawChips(); route(); loadProducts();
-
-(function diagnostics() {
-  const ua = navigator.userAgent;
-  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(ua)) $("inapp").hidden = false;
-
-  let reloaded = false;
-  try { reloaded = !!sessionStorage.getItem("montra-picking"); sessionStorage.removeItem("montra-picking"); } catch {}
-  if (reloaded) photoHint("A página recarregou quando escolheste a fotografia (falta de memória do telemóvel ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.", true);
-
-  if (!/[?&]debug/.test(location.search)) return;
-  const box = h("pre", { style: "position:fixed;left:0;right:0;bottom:0;max-height:35vh;overflow:auto;margin:0;padding:8px;background:#000;color:#9f9;font:11px/1.3 monospace;z-index:99;white-space:pre-wrap" });
-  document.body.append(box);
-  const log = m => { box.textContent += new Date().toISOString().slice(11, 19) + " " + m + "\n"; box.scrollTop = box.scrollHeight; };
-  log("UA: " + ua);
-  log("navegacao: " + ((performance.getEntriesByType("navigation")[0] || {}).type));
-  log("supabase: " + (db ? "ok" : "NAO CARREGOU"));
-  ["photo", "photoCam", "photoFiles"].forEach(id => ["click", "change", "input", "cancel"].forEach(t =>
-    $(id).addEventListener(t, () => {
-      const f = $(id).files;
-      log(id + " " + t + " ficheiros=" + (f ? f.length : 0) + (f && f[0] ? " " + f[0].name + " tipo=" + f[0].type + " bytes=" + f[0].size : ""));
-    })));
-  window.addEventListener("focus", () => log("focus"));
-  window.addEventListener("pageshow", e => log("pageshow persisted=" + e.persisted));
-  document.addEventListener("visibilitychange", () => log("visibilidade " + document.visibilityState));
-  window.addEventListener("error", e => log("ERRO " + e.message));
-  window.addEventListener("unhandledrejection", e => log("PROMESSA " + (e.reason && e.reason.message || e.reason)));
+drawChips(); refresh(); go();
+(function () {
+  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) $("inapp").hidden = false;
+  let r = false; try { r = !!sessionStorage.getItem("montra-picking"); sessionStorage.removeItem("montra-picking"); } catch {}
+  if (r) photoHint("A página recarregou quando escolheste a fotografia (falta de memória ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.", true);
 })();
 </script>
 </body>
