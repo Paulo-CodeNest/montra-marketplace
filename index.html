@@ -300,6 +300,7 @@ function waLink(raw, productName) {
 function friendly(err) {
   const m = String(err && (err.message || err) || "");
   if (/whatsapp_obrigatorio/i.test(m)) return "O número de WhatsApp é obrigatório. Indica um número válido.";
+  if (/check constraint/i.test(m)) return "Algum dos dados não é aceite pelo servidor. Confirma a categoria e o preço e tenta de novo.";
   if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio. Tenta de novo; se continuar, contacta a Montra no WhatsApp.";
   if (/anonymous/i.test(m)) return "Não foi possível iniciar a sessão. Tenta de novo mais tarde.";
   if (/Failed to fetch|NetworkError|network/i.test(m)) return "Sem ligação à internet. Verifica a rede e tenta de novo.";
@@ -625,9 +626,7 @@ $("pform").addEventListener("submit", async ev => {
   } catch (err) {
     console.error("Erro ao publicar (" + stage + "):", err);
     if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});
-    // DIAGNÓSTICO TEMPORÁRIO: mostra a etapa e a mensagem real. Depois de resolver, volta a usar friendly(err).
-    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp."
-      : stage + ": " + (err.message || err) + (err.code ? " [" + err.code + "]" : "")]);
+    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp." : friendly(err)]);
   } finally { btn.disabled = false; btn.textContent = "Publicar anúncio"; }
 });
 $("another").addEventListener("click", () => { $("done").hidden = true; $("formArea").hidden = false; $("pubTitle").focus(); });
