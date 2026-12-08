@@ -597,17 +597,20 @@ $("pform").addEventListener("submit", async ev => {
   if (store.get("sent").includes(key)) return showErrors(["Já enviaste um anúncio igual a partir deste telemóvel. Aguarda a confirmação no WhatsApp."]);
 
   const btn = $("submit"); btn.disabled = true; btn.textContent = "A verificar...";
-  let path = null;
+  let path = null, stage = "sessao";
   try {
     const user = await ensureUser();
+    stage = "verificacao";
     const dup = await db.from("products").select("id").eq("whatsapp", $("whatsapp").value.trim()).ilike("name", $("name").value.trim().replace(/[%_,()]/g, " ")).limit(1);
     if (dup.data && dup.data.length) throw Object.assign(new Error("dup"), { dup: true });
+    stage = "foto";
     btn.textContent = "A enviar fotografia...";
     const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
     path = user.id + "/" + id + ".jpg";
     const up = await db.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg", upsert: false });
     if (up.error) throw up.error;
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
+    stage = "anuncio";
     btn.textContent = "A guardar anúncio...";
     const cond = $("cond").value, desc = (cond ? "Estado: " + cond + "\n" : "") + $("description").value.trim();
     const ins = await db.from("products").insert({
@@ -620,9 +623,11 @@ $("pform").addEventListener("submit", async ev => {
     photoHint("A imagem é reduzida automaticamente antes do envio.", false);
     $("formArea").hidden = true; $("done").hidden = false; $("doneTitle").focus(); window.scrollTo(0, 0);
   } catch (err) {
-    console.error("Erro ao publicar:", err);
+    console.error("Erro ao publicar (" + stage + "):", err);
     if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});
-    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp." : friendly(err)]);
+    // DIAGNÓSTICO TEMPORÁRIO: mostra a etapa e a mensagem real. Depois de resolver, volta a usar friendly(err).
+    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp."
+      : stage + ": " + (err.message || err) + (err.code ? " [" + err.code + "]" : "")]);
   } finally { btn.disabled = false; btn.textContent = "Publicar anúncio"; }
 });
 $("another").addEventListener("click", () => { $("done").hidden = true; $("formArea").hidden = false; $("pubTitle").focus(); });
