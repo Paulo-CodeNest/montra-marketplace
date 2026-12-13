@@ -213,7 +213,7 @@ footer a{color:var(--green);font-weight:600}
           <label class="drop" id="drop" for="photoFiles"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong>Escolher fotografia</strong><span>Abre os Ficheiros: Imagens, Transferências... JPG, PNG ou WEBP</span></label>
           <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
           <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
-          <input class="vh" id="photoFiles" type="file">
+          <input class="vh" id="photoFiles" type="file" accept="image/*">
           <label class="link" id="filesBtn" for="photo" style="margin-top:8px">Galeria (pode falhar em alguns telemóveis)</label>
         </div>
         <div class="picked" id="picked" hidden>
@@ -232,7 +232,7 @@ footer a{color:var(--green);font-weight:600}
       <div class="field"><label for="description">Descrição</label><textarea id="description" maxlength="1500" placeholder="Marca, tamanho, defeitos, zona da Beira..."></textarea></div>
       <div class="field"><label for="seller">Nome do vendedor ou loja</label><input id="seller" maxlength="80" autocomplete="name"></div>
       <div class="field"><label for="whatsapp">WhatsApp</label><input id="whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="84 123 4567" required>
-        <div class="hint">Obrigatório. Vamos enviar-te uma mensagem no WhatsApp para confirmar o anúncio.</div></div>
+        <div class="hint">Obrigatório. A equipa da Montra poderá contactar-te por este número se precisar de confirmar o anúncio.</div></div>
       <div class="field"><label class="agree" for="agree"><input id="agree" type="checkbox"><span>Declaro que o produto existe, as fotos são minhas e não vou pedir pagamento adiantado.</span></label></div>
       <div class="fmsg warn">⚠️ Anúncios que peçam sinal ou pagamento antes de ver o produto são rejeitados e o número é bloqueado.</div>
       <button class="btn full" id="submit" type="submit">Publicar anúncio</button>
@@ -240,29 +240,36 @@ footer a{color:var(--green);font-weight:600}
   </div>
   <div class="done" id="done" hidden>
     <h2 tabindex="-1" id="doneTitle">Anúncio enviado</h2>
-    <p>Vamos contactar-te no WhatsApp para confirmar o anúncio. Só fica visível depois de confirmado.</p>
+    <p>O anúncio foi enviado e aguarda revisão da equipa. Só ficará visível depois de ser aprovado. A equipa poderá contactar-te pelo WhatsApp indicado.</p>
     <div class="acts"><a class="btn" href="#">Ver anúncios</a><button class="btn ghost" type="button" id="another">Publicar outro</button></div>
   </div>
 </div></div>
 </main>
 
-  <div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
+<div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
 <footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
 Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
 <script>
 "use strict";
+
 const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
 const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
-const MONTRA_WA = "258835589644";            // WhatsApp oficial da Montra (não é o dos vendedores)
+const MONTRA_WA = "258835589644";
 const PAGE = 24, MAX_ORIGINAL = 30 * 1048576, MAX_SIDE = 1100, OK_EXT = ["jpg","jpeg","png","webp"];
+const OK_TYPES = ["image/jpeg","image/png","image/webp"];
 const COLS = "id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
 const SUSPECT = /(pagar sinal|sinal primeiro|pagamento adiantado|pagamento antecipado|pagar antes|pague antes|transferencia primeiro|deposito primeiro|enviar dinheiro)/;
 
 let db = null;
-try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error("Supabase não carregou:", e); }
+try {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (e) {
+  console.error("Supabase não carregou:", e);
+}
+
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 
@@ -279,171 +286,423 @@ function h(tag, props = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
+
 function icon(name) {
-  const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true");
-  const u = document.createElementNS(NS, "use"); u.setAttribute("href", "#i-" + name); s.appendChild(u); return s;
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("class", "ic");
+  s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(NS, "use");
+  u.setAttribute("href", "#i-" + name);
+  s.appendChild(u);
+  return s;
 }
+
 const fold = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
 const mb = b => (b / 1048576).toFixed(2).replace(".", ",") + " MB";
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
-const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : null; };
-$("footWa").href = "https://wa.me/" + MONTRA_WA + "?text=" + encodeURIComponent("Olá, preciso de ajuda com o Montra.");
+const num = v => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+$("footWa").href = "https://wa.me/" + MONTRA_WA + "?text=" + encodeURIComponent("Olá, preciso de ajuda com a Montra.");
 
 function waLink(raw, productName) {
   let d = String(raw || "").replace(/\D/g, "");
   if (d.startsWith("00")) d = d.slice(2);
   if (d.length === 9) d = "258" + d;
   if (d.length < 11 || d.length > 14) return "";
-  return "https://wa.me/" + d + "?text=" + encodeURIComponent("Olá, vi o anúncio «" + productName + "» no Montra.");
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent("Olá, vi o anúncio «" + productName + "» na Montra.");
 }
+
 function friendly(err) {
   const m = String(err && (err.message || err) || "");
+
   if (/whatsapp_obrigatorio/i.test(m)) return "O número de WhatsApp é obrigatório. Indica um número válido.";
   if (/check constraint/i.test(m)) return "Algum dos dados não é aceite pelo servidor. Confirma a categoria e o preço e tenta de novo.";
   if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio. Tenta de novo; se continuar, contacta a Montra no WhatsApp.";
   if (/anonymous/i.test(m)) return "Não foi possível iniciar a sessão. Tenta de novo mais tarde.";
   if (/Failed to fetch|NetworkError|network/i.test(m)) return "Sem ligação à internet. Verifica a rede e tenta de novo.";
   if (/payload too large|exceeded/i.test(m)) return "A imagem é demasiado grande para o servidor.";
+
   return "Ocorreu um erro inesperado. Tenta de novo.";
 }
-function toast(t) { const e = h("div", { class: "toast", role: "status", text: t }); document.body.append(e); setTimeout(() => e.remove(), 2400); }
+
+function toast(t) {
+  const e = h("div", { class: "toast", role: "status", text: t });
+  document.body.append(e);
+  setTimeout(() => e.remove(), 2400);
+}
+
 // Estado novo/usado é guardado no início da descrição ("Estado: Usado"), sem alterar a base de dados.
 function parseDesc(d) {
   const m = /^Estado:\s*(Novo|Usado)\s*\n?/i.exec(d || "");
-  return m ? { cond: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), text: d.slice(m[0].length) } : { cond: "", text: d || "" };
+  return m
+    ? { cond: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), text: d.slice(m[0].length) }
+    : { cond: "", text: d || "" };
 }
 
-/* ---------- armazenamento local (favoritos, histórico) ---------- */
+/* ---------- armazenamento local ---------- */
 const store = {
-  get(k) { try { const v = JSON.parse(localStorage.getItem("montra-" + k) || "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; } },
-  set(k, v) { try { localStorage.setItem("montra-" + k, JSON.stringify(v)); } catch {} }
+  get(k) {
+    try {
+      const v = JSON.parse(localStorage.getItem("montra-" + k) || "[]");
+      return Array.isArray(v) ? v.map(String) : [];
+    } catch {
+      return [];
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem("montra-" + k, JSON.stringify(v));
+    } catch {}
+  }
 };
+
 const isFav = id => store.get("fav").includes(String(id));
+
 function toggleFav(id) {
-  id = String(id); let f = store.get("fav");
+  id = String(id);
+  let f = store.get("fav");
   const was = f.includes(id);
-  f = was ? f.filter(x => x !== id) : [id, ...f]; store.set("fav", f);
-  toast(was ? "Removido dos favoritos" : "Guardado nos favoritos"); return !was;
+  f = was ? f.filter(x => x !== id) : [id, ...f];
+  store.set("fav", f);
+  toast(was ? "Removido dos favoritos" : "Guardado nos favoritos");
+  return !was;
 }
-function pushSeen(id) { id = String(id); store.set("seen", [id, ...store.get("seen").filter(x => x !== id)].slice(0, 20)); }
+
+function pushSeen(id) {
+  id = String(id);
+  store.set("seen", [id, ...store.get("seen").filter(x => x !== id)].slice(0, 20));
+}
 
 async function share(title, url) {
-  try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); toast("Link copiado"); }
-  catch { window.prompt("Copia este link:", url); }
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Link copiado");
+  } catch {
+    window.prompt("Copia este link:", url);
+  }
 }
+
 const pageUrl = hash => location.origin + location.pathname + hash;
 
-/* ---------- cartões e lista com "Carregar mais" ---------- */
+/* ---------- cartões e lista ---------- */
 function favBtn(id) {
-  const b = h("button", { class: "fav", type: "button", "aria-pressed": String(isFav(id)), "aria-label": "Favorito" }, icon("heart"));
-  b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); b.setAttribute("aria-pressed", String(toggleFav(id))); if (route.fav) route.fav(); });
+  const b = h("button", {
+    class: "fav",
+    type: "button",
+    "aria-pressed": String(isFav(id)),
+    "aria-label": "Favorito"
+  }, icon("heart"));
+
+  b.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    b.setAttribute("aria-pressed", String(toggleFav(id)));
+    if (route.fav) route.fav();
+  });
+
   return b;
 }
+
 function thumb(p, cls) {
-  const img = h("img", { class: cls, src: safeUrl(p.image_url), alt: "", loading: "lazy", decoding: "async" });
-  img.addEventListener("error", () => { img.removeAttribute("src"); img.style.visibility = "hidden"; }, { once: true });
+  const img = h("img", {
+    class: cls,
+    src: safeUrl(p.image_url),
+    alt: "",
+    loading: "lazy",
+    decoding: "async"
+  });
+
+  img.addEventListener("error", () => {
+    img.removeAttribute("src");
+    img.style.visibility = "hidden";
+  }, { once: true });
+
   return img;
 }
+
 function card(p) {
-  const wa = waLink(p.whatsapp, p.name), d = parseDesc(p.description);
+  const wa = waLink(p.whatsapp, p.name);
+  const d = parseDesc(p.description);
+
   return h("article", { class: "card" },
-    h("a", { class: "card-main", href: "#/produto/" + encodeURIComponent(p.id), "aria-label": p.name + ", " + money(p.price_mzn) },
-      h("div", { class: "thumbbox" }, thumb(p, "thumb"), d.cond && h("span", { class: "badge" + (d.cond === "Usado" ? " used" : ""), text: d.cond })),
+    h("a", {
+      class: "card-main",
+      href: "#/produto/" + encodeURIComponent(p.id),
+      "aria-label": p.name + ", " + money(p.price_mzn)
+    },
+      h("div", { class: "thumbbox" },
+        thumb(p, "thumb"),
+        d.cond && h("span", {
+          class: "badge" + (d.cond === "Usado" ? " used" : ""),
+          text: d.cond
+        })
+      ),
       h("div", { class: "price", text: money(p.price_mzn) }),
       h("div", { class: "name", text: p.name }),
-      h("div", { class: "meta", text: p.category + " · " + (p.seller_name || "") })),
+      h("div", { class: "meta", text: p.category + " · " + (p.seller_name || "") })
+    ),
     favBtn(p.id),
-    wa && h("a", { class: "contact", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"));
+    wa && h("a", {
+      class: "contact",
+      href: wa,
+      target: "_blank",
+      rel: "noopener noreferrer"
+    }, icon("chat"), "Contactar")
+  );
 }
 
-// fetcher(from, to) devolve {data, error}. Carrega por páginas e mostra "Carregar mais".
 function mountList(box, fetcher, empty, onCount) {
-  let from = 0, items = 0, token = {}; const my = token;
+  let from = 0, items = 0, token = {};
+  const my = token;
+
   box.replaceChildren();
-  const grid = h("div", { class: "grid" }), more = h("div", { class: "more", hidden: true });
+
+  const grid = h("div", { class: "grid" });
+  const more = h("div", { class: "more", hidden: true });
   box.append(grid, more);
+
   async function next() {
     if (!db) return fail("Não foi possível ligar ao servidor.");
+
     const first = from === 0;
-    if (first) for (let i = 0; i < 4; i++) grid.append(h("div", { class: "skel", "aria-hidden": "true" }));
+
+    if (first) {
+      for (let i = 0; i < 4; i++) {
+        grid.append(h("div", { class: "skel", "aria-hidden": "true" }));
+      }
+    }
+
     more.hidden = true;
+
     const { data, error } = await fetcher(from, from + PAGE - 1);
+
     if (my !== token) return;
     if (first) grid.replaceChildren();
-    if (error) { console.error(error); return fail(); }
+
+    if (error) {
+      console.error(error);
+      return fail();
+    }
+
     (data || []).forEach(p => grid.append(card(p)));
-    items += (data || []).length; from += PAGE;
+
+    items += (data || []).length;
+    from += PAGE;
+
     if (onCount) onCount(items, (data || []).length === PAGE);
+
     if (!items) grid.append(empty());
-    more.replaceChildren(h("button", { class: "btn ghost", type: "button", text: "Carregar mais", onclick: next }));
+
+    more.replaceChildren(h("button", {
+      class: "btn ghost",
+      type: "button",
+      text: "Carregar mais",
+      onclick: next
+    }));
+
     more.hidden = (data || []).length < PAGE;
   }
+
   function fail(msg) {
     grid.querySelectorAll(".skel").forEach(e => e.remove());
-    grid.append(h("div", { class: "state" }, h("h3", { text: "Não foi possível carregar os anúncios" }),
+
+    grid.append(h("div", { class: "state" },
+      h("h3", { text: "Não foi possível carregar os anúncios" }),
       h("p", { text: msg || "Verifica a ligação à internet e tenta de novo." }),
-      h("button", { class: "btn", type: "button", text: "Tentar de novo", onclick: () => mountList(box, fetcher, empty, onCount) })));
+      h("button", {
+        class: "btn",
+        type: "button",
+        text: "Tentar de novo",
+        onclick: () => mountList(box, fetcher, empty, onCount)
+      })
+    ));
   }
+
   next();
   return { stop() { token = null; } };
 }
-const emptyState = (t, p, extra) => () => h("div", { class: "state" }, h("h3", { text: t }), h("p", { text: p }), extra);
 
-/* ---------- início: filtros no servidor ---------- */
+const emptyState = (t, p, extra) => () => h("div", { class: "state" },
+  h("h3", { text: t }),
+  h("p", { text: p }),
+  extra
+);
+
+/* ---------- início: filtros ---------- */
 let cat = "", query = "", timer = null, homeList = null;
+
 CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
+
 function drawChips() {
-  const box = $("chips"); box.replaceChildren();
+  const box = $("chips");
+  box.replaceChildren();
+
   ["Todas", ...CATEGORIES].forEach(c => {
     const val = c === "Todas" ? "" : c;
-    box.append(h("button", { class: "chip", type: "button", text: c, "aria-pressed": String(cat === val), onclick: () => { cat = val; drawChips(); refresh(); } }));
+
+    box.append(h("button", {
+      class: "chip",
+      type: "button",
+      text: c,
+      "aria-pressed": String(cat === val),
+      onclick: () => {
+        cat = val;
+        drawChips();
+        refresh();
+      }
+    }));
   });
 }
+
 function homeFetcher() {
-  const min = num($("pmin").value), max = num($("pmax").value), sort = $("sort").value;
+  const min = num($("pmin").value);
+  const max = num($("pmax").value);
+  const sort = $("sort").value;
   const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\s+/g, " ");
+
   return (a, b) => {
     let r = db.from("products").select(COLS).eq("status", "approved");
+
     if (cat) r = r.eq("category", cat);
     if (min != null) r = r.gte("price_mzn", min);
     if (max != null) r = r.lte("price_mzn", max);
-    if (q) r = r.or("name.ilike.%" + q + "%,description.ilike.%" + q + "%,seller_name.ilike.%" + q + "%");
-    r = sort === "low" ? r.order("price_mzn", { ascending: true }) : sort === "high" ? r.order("price_mzn", { ascending: false }) : r.order("created_at", { ascending: false });
+
+    if (q) {
+      r = r.or("name.ilike.%" + q + "%,description.ilike.%" + q + "%,seller_name.ilike.%" + q + "%");
+    }
+
+    r = sort === "low"
+      ? r.order("price_mzn", { ascending: true })
+      : sort === "high"
+        ? r.order("price_mzn", { ascending: false })
+        : r.order("created_at", { ascending: false });
+
     return r.order("id").range(a, b);
   };
 }
-function clearFilters() { query = ""; cat = ""; $("q").value = ""; $("pmin").value = ""; $("pmax").value = ""; $("sort").value = "new"; drawChips(); refresh(); }
-function updateFilterBadge() {
-  const n = ($("pmin").value ? 1 : 0) + ($("pmax").value ? 1 : 0) + ($("sort").value !== "new" ? 1 : 0), b = $("fCount");
-  b.textContent = n; b.hidden = !n;
+
+function clearFilters() {
+  query = "";
+  cat = "";
+  $("q").value = "";
+  $("pmin").value = "";
+  $("pmax").value = "";
+  $("sort").value = "new";
+  drawChips();
+  refresh();
 }
-$("fToggle").addEventListener("click", () => { const p = $("fPanel"); p.hidden = !p.hidden; $("fToggle").setAttribute("aria-expanded", String(!p.hidden)); });
-$("fClear").addEventListener("click", () => { $("pmin").value = ""; $("pmax").value = ""; $("sort").value = "new"; refresh(); });
+
+function updateFilterBadge() {
+  const n = ($("pmin").value ? 1 : 0) +
+    ($("pmax").value ? 1 : 0) +
+    ($("sort").value !== "new" ? 1 : 0);
+
+  const b = $("fCount");
+  b.textContent = n;
+  b.hidden = !n;
+}
+
+$("fToggle").addEventListener("click", () => {
+  const p = $("fPanel");
+  p.hidden = !p.hidden;
+  $("fToggle").setAttribute("aria-expanded", String(!p.hidden));
+});
+
+$("fClear").addEventListener("click", () => {
+  $("pmin").value = "";
+  $("pmax").value = "";
+  $("sort").value = "new";
+  refresh();
+});
+
 function refresh() {
   updateFilterBadge();
+
   if (homeList) homeList.stop();
-  const filtered = cat || query.trim() || $("pmin").value || $("pmax").value || $("sort").value !== "new";
+
+  const filtered = cat || query.trim() || $("pmin").value ||
+    $("pmax").value || $("sort").value !== "new";
+
   $("homeTitle").textContent = filtered ? "Resultados" : "Anúncios recentes";
-  homeList = mountList($("homeList"), homeFetcher(),
-    emptyState(filtered ? "Nenhum resultado" : "Ainda não há anúncios", filtered ? "Tenta outra palavra, categoria ou intervalo de preço." : "Os anúncios aprovados aparecem aqui. Publica o primeiro.",
-      filtered ? h("button", { class: "btn ghost", type: "button", text: "Limpar filtros", onclick: clearFilters }) : h("a", { class: "btn", href: "#anunciar", text: "Publicar anúncio" })),
-    (n, maybeMore) => { $("count").textContent = n + (maybeMore ? "+" : "") + (n === 1 ? " anúncio" : " anúncios"); });
+
+  homeList = mountList(
+    $("homeList"),
+    homeFetcher(),
+    emptyState(
+      filtered ? "Nenhum resultado" : "Ainda não há anúncios",
+      filtered
+        ? "Tenta outra palavra, categoria ou intervalo de preço."
+        : "Os anúncios aprovados aparecem aqui. Publica o primeiro.",
+      filtered
+        ? h("button", {
+            class: "btn ghost",
+            type: "button",
+            text: "Limpar filtros",
+            onclick: clearFilters
+          })
+        : h("a", { class: "btn", href: "#anunciar", text: "Publicar anúncio" })
+    ),
+    (n, maybeMore) => {
+      $("count").textContent = n + (maybeMore ? "+" : "") +
+        (n === 1 ? " anúncio" : " anúncios");
+    }
+  );
 }
-const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 350); };
-$("q").addEventListener("input", e => { query = e.target.value; later(); });
+
+const later = () => {
+  clearTimeout(timer);
+  timer = setTimeout(refresh, 350);
+};
+
+$("q").addEventListener("input", e => {
+  query = e.target.value;
+  later();
+});
+
 ["pmin", "pmax"].forEach(i => $(i).addEventListener("input", later));
 $("sort").addEventListener("change", refresh);
-$("searchForm").addEventListener("submit", e => { e.preventDefault(); $("q").blur(); refresh(); });
+
+$("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  $("q").blur();
+  refresh();
+});
 
 async function drawSeen() {
-  const ids = store.get("seen").slice(0, 10), box = $("seenList");
-  if (!ids.length || !db) { $("seen").hidden = true; return; }
-  const { data } = await db.from("products").select(COLS).eq("status", "approved").in("id", ids);
-  if (!data || !data.length) { $("seen").hidden = true; return; }
+  const ids = store.get("seen").slice(0, 10);
+  const box = $("seenList");
+
+  if (!ids.length || !db) {
+    $("seen").hidden = true;
+    return;
+  }
+
+  const { data } = await db.from("products")
+    .select(COLS)
+    .eq("status", "approved")
+    .in("id", ids);
+
+  if (!data || !data.length) {
+    $("seen").hidden = true;
+    return;
+  }
+
   data.sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)));
-  box.replaceChildren(...data.map(card)); $("seen").hidden = false;
+  box.replaceChildren(...data.map(card));
+  $("seen").hidden = false;
 }
 
 /* ---------- páginas: produto, vendedor, favoritos ---------- */
@@ -452,210 +711,697 @@ const backLink = () => h("a", { class: "back", href: "#" }, icon("back"), "Volta
 let activeList = null;
 
 async function showProduct(id) {
-  page.replaceChildren(backLink(), h("div", { class: "skel", style: "max-width:420px" }));
+  page.replaceChildren(backLink(), h("div", {
+    class: "skel",
+    style: "max-width:420px"
+  }));
+
   let p = null;
-  if (db) { const r = await db.from("products").select(COLS).eq("id", id).eq("status", "approved").maybeSingle(); if (r.error) console.error(r.error); p = r.data; }
-  if (!p) { page.replaceChildren(backLink(), h("div", { class: "state" }, h("h3", { text: "Anúncio não encontrado" }), h("p", { text: "Pode ter sido removido ou ainda não ter sido aprovado." }), h("a", { class: "btn", href: "#", text: "Ver anúncios" }))); return; }
-  pushSeen(p.id); document.title = p.name + " — Montra";
-  const wa = waLink(p.whatsapp, p.name), d = parseDesc(p.description), url = pageUrl("#/produto/" + encodeURIComponent(p.id));
-  const fav = h("button", { class: "btn ghost", type: "button", "aria-pressed": String(isFav(p.id)) });
-  const paintFav = () => { fav.replaceChildren(icon("heart"), isFav(p.id) ? "Guardado" : "Guardar"); fav.setAttribute("aria-pressed", String(isFav(p.id))); };
-  fav.addEventListener("click", () => { toggleFav(p.id); paintFav(); }); paintFav();
-  const reportUrl = "https://wa.me/" + MONTRA_WA + "?text=" + encodeURIComponent("Quero denunciar o anúncio «" + p.name + "»: " + url);
+
+  if (db) {
+    const r = await db.from("products")
+      .select(COLS)
+      .eq("id", id)
+      .eq("status", "approved")
+      .maybeSingle();
+
+    if (r.error) console.error(r.error);
+    p = r.data;
+  }
+
+  if (!p) {
+    page.replaceChildren(backLink(),
+      h("div", { class: "state" },
+        h("h3", { text: "Anúncio não encontrado" }),
+        h("p", { text: "Pode ter sido removido ou ainda não ter sido aprovado." }),
+        h("a", { class: "btn", href: "#", text: "Ver anúncios" })
+      )
+    );
+    return;
+  }
+
+  pushSeen(p.id);
+  document.title = p.name + " — Montra";
+
+  const wa = waLink(p.whatsapp, p.name);
+  const d = parseDesc(p.description);
+  const url = pageUrl("#/produto/" + encodeURIComponent(p.id));
+
+  const fav = h("button", {
+    class: "btn ghost",
+    type: "button",
+    "aria-pressed": String(isFav(p.id))
+  });
+
+  const paintFav = () => {
+    fav.replaceChildren(icon("heart"), isFav(p.id) ? "Guardado" : "Guardar");
+    fav.setAttribute("aria-pressed", String(isFav(p.id)));
+  };
+
+  fav.addEventListener("click", () => {
+    toggleFav(p.id);
+    paintFav();
+  });
+
+  paintFav();
+
+  const reportUrl = "https://wa.me/" + MONTRA_WA + "?text=" +
+    encodeURIComponent("Quero denunciar o anúncio «" + p.name + "»: " + url);
+
   const img = h("img", { src: safeUrl(p.image_url), alt: p.name });
-  img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once: true });
-  page.replaceChildren(backLink(), h("div", { class: "pd" }, img,
-    h("div", {},
-      h("div", { class: "price", text: money(p.price_mzn) }),
-      h("h1", { text: p.name }),
-      h("dl", {}, h("dt", { text: "Categoria" }), h("dd", { text: p.category }),
-        d.cond && [h("dt", { text: "Estado" }), h("dd", { text: d.cond })],
-        h("dt", { text: "Vendedor" }), h("dd", {}, p.seller_name || "—"),
-        h("dt", { text: "Publicado" }), h("dd", { text: new Date(p.created_at).toLocaleDateString("pt-MZ") })),
-      h("p", { class: "desc", text: d.text }),
-      h("div", { class: "acts" },
-        wa ? h("a", { class: "btn", href: wa, target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar no WhatsApp") : h("div", { class: "hint", text: "O vendedor não indicou contacto." }),
-        fav, h("button", { class: "btn ghost", type: "button", onclick: () => share(p.name + " — " + money(p.price_mzn), url) }, icon("share"), "Partilhar")),
-      p.whatsapp && h("a", { class: "btn ghost full", href: "#/vendedor/" + encodeURIComponent(p.whatsapp), text: "Ver todos os anúncios de " + (p.seller_name || "este vendedor"), style: "margin-bottom:12px" }),
-      h("div", { class: "trust" }, "Não pagues antes de ver o produto. Encontra o vendedor num local público. ", h("a", { href: reportUrl, target: "_blank", rel: "noopener noreferrer", text: "Denunciar este anúncio" })))));
+
+  img.addEventListener("error", () => {
+    img.style.visibility = "hidden";
+  }, { once: true });
+
+  page.replaceChildren(
+    backLink(),
+    h("div", { class: "pd" },
+      img,
+      h("div", {},
+        h("div", { class: "price", text: money(p.price_mzn) }),
+        h("h1", { text: p.name }),
+        h("dl", {},
+          h("dt", { text: "Categoria" }),
+          h("dd", { text: p.category }),
+          d.cond && [
+            h("dt", { text: "Estado" }),
+            h("dd", { text: d.cond })
+          ],
+          h("dt", { text: "Vendedor" }),
+          h("dd", {}, p.seller_name || "—"),
+          h("dt", { text: "Publicado" }),
+          h("dd", { text: new Date(p.created_at).toLocaleDateString("pt-MZ") })
+        ),
+        h("p", { class: "desc", text: d.text }),
+        h("div", { class: "acts" },
+          wa
+            ? h("a", {
+                class: "btn",
+                href: wa,
+                target: "_blank",
+                rel: "noopener noreferrer"
+              }, icon("chat"), "Contactar no WhatsApp")
+            : h("div", { class: "hint", text: "O vendedor não indicou contacto." }),
+          fav,
+          h("button", {
+            class: "btn ghost",
+            type: "button",
+            onclick: () => share(p.name + " — " + money(p.price_mzn), url)
+          }, icon("share"), "Partilhar")
+        ),
+        p.whatsapp && h("a", {
+          class: "btn ghost full",
+          href: "#/vendedor/" + encodeURIComponent(p.whatsapp),
+          text: "Ver todos os anúncios de " + (p.seller_name || "este vendedor"),
+          style: "margin-bottom:12px"
+        }),
+        h("div", { class: "trust" },
+          "Não pagues antes de ver o produto. Encontra o vendedor num local público. ",
+          h("a", {
+            href: reportUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Denunciar este anúncio"
+          })
+        )
+      )
+    )
+  );
 }
 
 function showSeller(key) {
   const name = "Vendedor";
-  const head = h("div", { class: "shead" }, h("h1", { text: name }), h("div", { class: "meta", id: "sMeta", text: "A carregar..." }), h("div", { class: "acts", style: "margin-top:12px" },
-    waLink(key, "o seu perfil") && h("a", { class: "btn", href: waLink(key, "um dos seus produtos"), target: "_blank", rel: "noopener noreferrer" }, icon("chat"), "Contactar"),
-    h("button", { class: "btn ghost", type: "button", onclick: () => share("Anúncios na Montra", pageUrl("#/vendedor/" + encodeURIComponent(key))) }, icon("share"), "Partilhar perfil")));
+
+  const head = h("div", { class: "shead" },
+    h("h1", { text: name }),
+    h("div", { class: "meta", id: "sMeta", text: "A carregar..." }),
+    h("div", { class: "acts", style: "margin-top:12px" },
+      waLink(key, "o seu perfil") &&
+        h("a", {
+          class: "btn",
+          href: waLink(key, "um dos seus produtos"),
+          target: "_blank",
+          rel: "noopener noreferrer"
+        }, icon("chat"), "Contactar"),
+      h("button", {
+        class: "btn ghost",
+        type: "button",
+        onclick: () => share("Anúncios na Montra", pageUrl("#/vendedor/" + encodeURIComponent(key)))
+      }, icon("share"), "Partilhar perfil")
+    )
+  );
+
   const box = h("div");
   page.replaceChildren(backLink(), head, box);
-  activeList = mountList(box, (a, b) => db.from("products").select(COLS).eq("status", "approved").eq("whatsapp", key).order("created_at", { ascending: false }).range(a, b),
-    emptyState("Sem anúncios", "Este vendedor não tem anúncios visíveis.", h("a", { class: "btn", href: "#", text: "Ver anúncios" })),
-    n => { $("sMeta").textContent = n + (n === 1 ? " anúncio ativo" : " anúncios ativos"); });
-  if (db) db.from("products").select("seller_name").eq("status", "approved").eq("whatsapp", key).limit(1).then(r => { if (r.data && r.data[0]) head.querySelector("h1").textContent = r.data[0].seller_name; });
+
+  activeList = mountList(
+    box,
+    (a, b) => db.from("products")
+      .select(COLS)
+      .eq("status", "approved")
+      .eq("whatsapp", key)
+      .order("created_at", { ascending: false })
+      .range(a, b),
+    emptyState(
+      "Sem anúncios",
+      "Este vendedor não tem anúncios visíveis.",
+      h("a", { class: "btn", href: "#", text: "Ver anúncios" })
+    ),
+    n => {
+      $("sMeta").textContent = n + (n === 1 ? " anúncio ativo" : " anúncios ativos");
+    }
+  );
+
+  if (db) {
+    db.from("products")
+      .select("seller_name")
+      .eq("status", "approved")
+      .eq("whatsapp", key)
+      .limit(1)
+      .then(r => {
+        if (r.data && r.data[0]) head.querySelector("h1").textContent = r.data[0].seller_name;
+      });
+  }
 }
 
 function showFavs() {
-  const ids = store.get("fav"), box = h("div");
-  page.replaceChildren(backLink(), h("div", { class: "listhead" }, h("h2", { text: "Favoritos" }), h("span", { text: "Guardados neste telemóvel" })), box);
-  if (!ids.length) { box.append(emptyState("Ainda não tens favoritos", "Toca no coração de um anúncio para o guardares aqui.", h("a", { class: "btn", href: "#", text: "Ver anúncios" }))()); return; }
-  activeList = mountList(box, (a, b) => db.from("products").select(COLS).eq("status", "approved").in("id", ids.slice(a, b + 1)),
-    emptyState("Favoritos indisponíveis", "Os anúncios guardados já não estão visíveis.", h("a", { class: "btn", href: "#", text: "Ver anúncios" })));
+  const ids = store.get("fav");
+  const box = h("div");
+
+  page.replaceChildren(
+    backLink(),
+    h("div", { class: "listhead" },
+      h("h2", { text: "Favoritos" }),
+      h("span", { text: "Guardados neste telemóvel" })
+    ),
+    box
+  );
+
+  if (!ids.length) {
+    box.append(emptyState(
+      "Ainda não tens favoritos",
+      "Toca no coração de um anúncio para o guardares aqui.",
+      h("a", { class: "btn", href: "#", text: "Ver anúncios" })
+    )());
+    return;
+  }
+
+  activeList = mountList(
+    box,
+    (a, b) => db.from("products")
+      .select(COLS)
+      .eq("status", "approved")
+      .in("id", ids.slice(a, b + 1)),
+    emptyState(
+      "Favoritos indisponíveis",
+      "Os anúncios guardados já não estão visíveis.",
+      h("a", { class: "btn", href: "#", text: "Ver anúncios" })
+    )
+  );
 }
 
-/* ---------- fotografia (inalterado na lógica) ---------- */
+/* ---------- fotografia ---------- */
 let busy = false, photo = null, picking = 0;
-const photoHint = (t, err) => { const el = $("photoHint"); el.textContent = t; el.style.color = err ? "var(--err)" : ""; };
+
+const photoHint = (t, err) => {
+  const el = $("photoHint");
+  el.textContent = t;
+  el.style.color = err ? "var(--err)" : "";
+};
+
 const extOf = n => (String(n).split(".").pop() || "").toLowerCase();
+
 function decodeViaTag(file) {
-  return new Promise((res, rej) => { const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => { URL.revokeObjectURL(url); res(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); }; img.src = url; });
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      res(img);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      rej(new Error("decode"));
+    };
+
+    img.src = url;
+  });
 }
-const decodeImage = file => "createImageBitmap" in window ? createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file)) : decodeViaTag(file);
+
+const decodeImage = file =>
+  "createImageBitmap" in window
+    ? createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file))
+    : decodeViaTag(file);
+
 async function prepare(file) {
-  const type = (file.type || "").toLowerCase(), ext = extOf(file.name);
-  if (type && !/^image\//.test(type) && !OK_EXT.includes(ext)) throw new Error("Isto não parece ser uma imagem. Escolhe uma fotografia JPG, PNG ou WEBP.");
-  if (!file.size) throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
-  if (file.size > MAX_ORIGINAL) throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 30 MB.");
-  let src;
-  try { src = await decodeImage(file); } catch {
-    throw new Error(/heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext)
-      ? "O navegador não consegue abrir este formato (HEIC/AVIF). Escolhe uma fotografia em JPG ou PNG, ou tira uma nova com a câmara."
-      : "Não foi possível abrir esta imagem. Tenta outra fotografia.");
+  const type = (file.type || "").toLowerCase();
+  const ext = extOf(file.name);
+
+  const validType = OK_TYPES.includes(type);
+  const validExt = OK_EXT.includes(ext);
+
+  if (!validType && !validExt) {
+    if (/heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext)) {
+      throw new Error("Este formato não é suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+    }
+
+    throw new Error("Formato não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
   }
-  const w = src.width || src.naturalWidth, hh = src.height || src.naturalHeight, k = Math.min(1, MAX_SIDE / Math.max(w, hh));
-  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
-  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+
+  if (!file.size) {
+    throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
+  }
+
+  if (file.size > MAX_ORIGINAL) {
+    throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 30 MB.");
+  }
+
+  let src;
+
+  try {
+    src = await decodeImage(file);
+  } catch {
+    throw new Error("Não foi possível abrir esta imagem. Tenta outra fotografia JPG, PNG ou WEBP.");
+  }
+
+  const w = src.width || src.naturalWidth;
+  const hh = src.height || src.naturalHeight;
+  const k = Math.min(1, MAX_SIDE / Math.max(w, hh));
+
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * k));
+  c.height = Math.max(1, Math.round(hh * k));
+
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(src, 0, 0, c.width, c.height);
+
   if (src.close) src.close();
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8)); c.width = c.height = 0;
-  if (!blob) throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
+
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+  c.width = c.height = 0;
+
+  if (!blob) {
+    throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
+  }
+
   return blob;
 }
-function clearPhoto() { if (photo) URL.revokeObjectURL(photo.url); photo = null; picking++; $("picked").hidden = true; $("chooser").hidden = false; $("pimg").removeAttribute("src"); }
-const pickedInput = () => [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]);
-async function onPick() {
-  const input = pickedInput(), file = input && input.files[0];
-  if (!file || busy) return;
-  busy = true; try { sessionStorage.removeItem("montra-picking"); } catch {}
-  const token = ++picking; photoHint("A preparar fotografia...", false);
-  try {
-    const blob = await prepare(file); if (token !== picking) return;
-    if (photo) URL.revokeObjectURL(photo.url);
-    photo = { blob, name: file.name || "fotografia.jpg", size: blob.size, url: URL.createObjectURL(blob) };
-    $("pimg").src = photo.url; $("pname").textContent = photo.name; $("psize").textContent = mb(photo.size) + " depois de reduzida";
-    $("picked").hidden = false; $("chooser").hidden = true; photoHint("Fotografia pronta.", false);
-  } catch (err) { if (token === picking) { console.warn("Fotografia:", err); photoHint(err.message, true); } }
-  finally { input.value = ""; busy = false; }
+
+function clearPhoto() {
+  if (photo) URL.revokeObjectURL(photo.url);
+  photo = null;
+  picking++;
+  $("picked").hidden = true;
+  $("chooser").hidden = false;
+  $("pimg").removeAttribute("src");
 }
-["photo", "photoCam", "photoFiles"].forEach(id => { $(id).addEventListener("change", onPick); $(id).addEventListener("input", onPick); });
-const recheck = () => [300, 1200, 3000].forEach(t => setTimeout(() => { if (pickedInput()) onPick(); }, t));
-window.addEventListener("focus", recheck); window.addEventListener("pageshow", recheck);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
-["drop", "camBtn", "filesBtn"].forEach(id => $(id).addEventListener("click", () => { try { sessionStorage.setItem("montra-picking", "1"); } catch {} }));
-$("premove").addEventListener("click", () => { clearPhoto(); photoHint("Fotografia removida. Escolhe outra.", false); $("photo").focus(); });
+
+const pickedInput = () =>
+  [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]);
+
+async function onPick() {
+  const input = pickedInput();
+  const file = input && input.files[0];
+
+  if (!file || busy) return;
+
+  busy = true;
+
+  try {
+    sessionStorage.removeItem("montra-picking");
+  } catch {}
+
+  const token = ++picking;
+  photoHint("A preparar fotografia...", false);
+
+  try {
+    const blob = await prepare(file);
+
+    if (token !== picking) return;
+
+    if (photo) URL.revokeObjectURL(photo.url);
+
+    photo = {
+      blob,
+      name: file.name || "fotografia.jpg",
+      size: blob.size,
+      url: URL.createObjectURL(blob)
+    };
+
+    $("pimg").src = photo.url;
+    $("pname").textContent = photo.name;
+    $("psize").textContent = mb(photo.size) + " depois de reduzida";
+    $("picked").hidden = false;
+    $("chooser").hidden = true;
+
+    photoHint("Fotografia pronta.", false);
+  } catch (err) {
+    if (token === picking) {
+      console.warn("Fotografia:", err);
+      photoHint(err.message, true);
+    }
+  } finally {
+    input.value = "";
+    busy = false;
+  }
+}
+
+["photo", "photoCam", "photoFiles"].forEach(id => {
+  $(id).addEventListener("change", onPick);
+  $(id).addEventListener("input", onPick);
+});
+
+const recheck = () =>
+  [300, 1200, 3000].forEach(t => setTimeout(() => {
+    if (pickedInput()) onPick();
+  }, t));
+
+window.addEventListener("focus", recheck);
+window.addEventListener("pageshow", recheck);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) recheck();
+});
+
+["drop", "camBtn", "filesBtn"].forEach(id => {
+  $(id).addEventListener("click", () => {
+    try {
+      sessionStorage.setItem("montra-picking", "1");
+    } catch {}
+  });
+});
+
+$("premove").addEventListener("click", () => {
+  clearPhoto();
+  photoHint("Fotografia removida. Escolhe outra.", false);
+  $("photo").focus();
+});
 
 /* ---------- rascunho ---------- */
 const FIELDS = ["name", "price", "category", "cond", "description", "seller", "whatsapp"];
-const saveDraft = () => { try { sessionStorage.setItem("montra-draft", JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))); } catch {} };
-try { const d = JSON.parse(sessionStorage.getItem("montra-draft") || "null"); if (d) FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; }); } catch {}
+
+const saveDraft = () => {
+  try {
+    sessionStorage.setItem(
+      "montra-draft",
+      JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, $(f).value])))
+    );
+  } catch {}
+};
+
+try {
+  const d = JSON.parse(sessionStorage.getItem("montra-draft") || "null");
+
+  if (d) {
+    FIELDS.forEach(f => {
+      if (d[f] != null) $(f).value = d[f];
+    });
+  }
+} catch {}
+
 FIELDS.forEach(f => $(f).addEventListener("input", saveDraft));
 
 /* ---------- publicação ---------- */
 function showErrors(list) {
-  const box = $("ferr"); box.replaceChildren();
-  if (!list.length) { box.hidden = true; return; }
-  box.append(list.length === 1 ? document.createTextNode(list[0]) : h("div", {}, "Corrige os seguintes pontos:", h("ul", {}, list.map(t => h("li", { text: t })))));
-  box.hidden = false; box.scrollIntoView({ block: "center", behavior: "smooth" });
+  const box = $("ferr");
+  box.replaceChildren();
+
+  if (!list.length) {
+    box.hidden = true;
+    return;
+  }
+
+  box.append(
+    list.length === 1
+      ? document.createTextNode(list[0])
+      : h("div", {},
+          "Corrige os seguintes pontos:",
+          h("ul", {}, list.map(t => h("li", { text: t })))
+        )
+  );
+
+  box.hidden = false;
+  box.scrollIntoView({ block: "center", behavior: "smooth" });
 }
+
 function validate() {
   const e = [];
+
   if (!photo) e.push("Escolhe uma fotografia do produto.");
   if ($("name").value.trim().length < 3) e.push("Indica o nome do produto (mínimo 3 letras).");
+
   const price = Number($("price").value);
-  if (!Number.isFinite(price) || price < 1 || price > 1e9) e.push("Indica um preço válido em MZN.");
-  if (!CATEGORIES.includes($("category").value)) e.push("Escolhe uma categoria.");
-  if ($("description").value.trim().length < 10) e.push("Escreve uma descrição com pelo menos 10 caracteres.");
-  if ($("seller").value.trim().length < 2) e.push("Indica o nome do vendedor ou da loja.");
-  if (!waLink($("whatsapp").value.trim(), "x")) e.push("Indica um número de WhatsApp válido. Exemplo: 84 123 4567.");
-  if (SUSPECT.test(fold($("name").value + " " + $("description").value))) e.push("Não são permitidos anúncios que peçam pagamento antes de ver o produto. Remove essa frase.");
-  if (!$("agree").checked) e.push("Aceita a declaração antes de publicar.");
+
+  if (!Number.isFinite(price) || price < 1 || price > 1e9) {
+    e.push("Indica um preço válido em MZN.");
+  }
+
+  if (!CATEGORIES.includes($("category").value)) {
+    e.push("Escolhe uma categoria.");
+  }
+
+  if ($("description").value.trim().length < 10) {
+    e.push("Escreve uma descrição com pelo menos 10 caracteres.");
+  }
+
+  if ($("seller").value.trim().length < 2) {
+    e.push("Indica o nome do vendedor ou da loja.");
+  }
+
+  if (!waLink($("whatsapp").value.trim(), "x")) {
+    e.push("Indica um número de WhatsApp válido. Exemplo: 84 123 4567.");
+  }
+
+  if (SUSPECT.test(fold($("name").value + " " + $("description").value))) {
+    e.push("Não são permitidos anúncios que peçam pagamento antes de ver o produto. Remove essa frase.");
+  }
+
+  if (!$("agree").checked) {
+    e.push("Aceita a declaração antes de publicar.");
+  }
+
   return e;
 }
+
+/*
+ * Os vendedores não precisam de criar conta nem iniciar sessão manualmente.
+ * O Supabase cria automaticamente uma sessão anónima quando necessário.
+ */
 async function ensureUser() {
-  if (!db) throw new Error("Não foi possível ligar ao servidor. Verifica a internet e recarrega a página.");
-  const { data } = await db.auth.getUser();
-  if (data && data.user) return data.user;
-  await db.auth.signOut().catch(() => {});
+  if (!db) {
+    throw new Error("Não foi possível ligar ao servidor. Verifica a internet e recarrega a página.");
+  }
+
+  const current = await db.auth.getSession();
+
+  if (current.error) throw current.error;
+
+  if (current.data?.session?.user) {
+    return current.data.session.user;
+  }
+
   const r = await db.auth.signInAnonymously();
+
   if (r.error) throw r.error;
-  if (!r.data.user) throw new Error("Não foi possível iniciar a sessão.");
+
+  if (!r.data?.user) {
+    throw new Error("Não foi possível iniciar a sessão.");
+  }
+
   return r.data.user;
 }
-const adKey = () => fold($("name").value).replace(/\s+/g, " ").trim() + "|" + $("whatsapp").value.replace(/\D/g, "").slice(-9);
+
+const adKey = () =>
+  fold($("name").value).replace(/\s+/g, " ").trim() +
+  "|" +
+  $("whatsapp").value.replace(/\D/g, "").slice(-9);
 
 $("pform").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const errors = validate(); showErrors(errors); if (errors.length) return;
-  const key = adKey();
-  if (store.get("sent").includes(key)) return showErrors(["Já enviaste um anúncio igual a partir deste telemóvel. Aguarda a confirmação no WhatsApp."]);
 
-  const btn = $("submit"); btn.disabled = true; btn.textContent = "A verificar...";
-  let path = null, stage = "sessao";
+  const errors = validate();
+  showErrors(errors);
+
+  if (errors.length) return;
+
+  const key = adKey();
+
+  if (store.get("sent").includes(key)) {
+    return showErrors([
+      "Já enviaste um anúncio igual a partir deste telemóvel. Aguarda a revisão da equipa da Montra."
+    ]);
+  }
+
+  const btn = $("submit");
+  btn.disabled = true;
+  btn.textContent = "A iniciar envio...";
+
+  let path = null;
+  let stage = "sessao";
+
   try {
+    // 1. Obter ou criar automaticamente a sessão anónima.
     const user = await ensureUser();
-    stage = "verificacao";
-    const dup = await db.from("products").select("id").eq("whatsapp", $("whatsapp").value.trim()).ilike("name", $("name").value.trim().replace(/[%_,()]/g, " ")).limit(1);
-    if (dup.data && dup.data.length) throw Object.assign(new Error("dup"), { dup: true });
+
+    // 2. Carregar a fotografia.
     stage = "foto";
     btn.textContent = "A enviar fotografia...";
-    const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    const id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now() + "-" + Math.random().toString(36).slice(2);
+
     path = user.id + "/" + id + ".jpg";
-    const up = await db.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg", upsert: false });
+
+    const up = await db.storage
+      .from(BUCKET)
+      .upload(path, photo.blob, {
+        contentType: "image/jpeg",
+        upsert: false
+      });
+
     if (up.error) throw up.error;
+
+    // 3. Obter e validar o endereço público da fotografia.
     const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
+
+    if (!pub?.publicUrl) {
+      throw new Error("Não foi possível obter o endereço da fotografia.");
+    }
+
+    // 4. Guardar o anúncio como pendente.
     stage = "anuncio";
     btn.textContent = "A guardar anúncio...";
-    const cond = $("cond").value, desc = (cond ? "Estado: " + cond + "\n" : "") + $("description").value.trim();
+
+    const cond = $("cond").value;
+    const desc = (cond ? "Estado: " + cond + "\n" : "") +
+      $("description").value.trim();
+
     const ins = await db.from("products").insert({
-      name: $("name").value.trim(), description: desc, price_mzn: Number($("price").value), category: $("category").value,
-      image_url: pub.publicUrl, seller_name: $("seller").value.trim(), whatsapp: $("whatsapp").value.trim(), status: "pending"
+      name: $("name").value.trim(),
+      description: desc,
+      price_mzn: Number($("price").value),
+      category: $("category").value,
+      image_url: pub.publicUrl,
+      seller_name: $("seller").value.trim(),
+      whatsapp: $("whatsapp").value.trim(),
+      status: "pending"
     });
+
     if (ins.error) throw ins.error;
+
+    // Guardar proteção contra envios repetidos neste telemóvel.
     store.set("sent", [key, ...store.get("sent")].slice(0, 30));
-    $("pform").reset(); clearPhoto(); try { sessionStorage.removeItem("montra-draft"); } catch {}
+
+    // Limpar formulário e rascunho.
+    $("pform").reset();
+    clearPhoto();
+
+    try {
+      sessionStorage.removeItem("montra-draft");
+    } catch {}
+
     photoHint("A imagem é reduzida automaticamente antes do envio.", false);
-    $("formArea").hidden = true; $("done").hidden = false; $("doneTitle").focus(); window.scrollTo(0, 0);
+
+    $("formArea").hidden = true;
+    $("done").hidden = false;
+    $("doneTitle").focus();
+    window.scrollTo(0, 0);
+
   } catch (err) {
     console.error("Erro ao publicar (" + stage + "):", err);
-    if (path) db.storage.from(BUCKET).remove([path]).catch(() => {});
-    showErrors([err.dup ? "Já existe um anúncio com este nome e este WhatsApp." : friendly(err)]);
-  } finally { btn.disabled = false; btn.textContent = "Publicar anúncio"; }
+
+    // Se o anúncio não foi guardado, remover a fotografia carregada.
+    if (path && db) {
+      try {
+        await db.storage.from(BUCKET).remove([path]);
+      } catch (cleanupError) {
+        console.warn("Não foi possível remover a fotografia temporária:", cleanupError);
+      }
+    }
+
+    showErrors([friendly(err)]);
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Publicar anúncio";
+  }
 });
-$("another").addEventListener("click", () => { $("done").hidden = true; $("formArea").hidden = false; $("pubTitle").focus(); });
+
+$("another").addEventListener("click", () => {
+  $("done").hidden = true;
+  $("formArea").hidden = false;
+  $("pubTitle").focus();
+});
 
 /* ---------- navegação ---------- */
 const route = { fav: null };
+
 function go() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const view = parts[0];
-  if (activeList) { activeList.stop(); activeList = null; }
-  route.fav = null; document.title = "Montra — Compra e venda na Beira";
-  $("viewHome").hidden = !!view; $("viewPub").hidden = view !== "anunciar";
+
+  if (activeList) {
+    activeList.stop();
+    activeList = null;
+  }
+
+  route.fav = null;
+  document.title = "Montra — Compra e venda na Beira";
+
+  $("viewHome").hidden = !!view;
+  $("viewPub").hidden = view !== "anunciar";
   $("viewPage").hidden = !["produto", "vendedor", "favoritos"].includes(view);
-  if (view === "anunciar") { $("done").hidden = true; $("formArea").hidden = false; }
-  else if (view === "produto" && parts[1]) showProduct(parts[1]);
-  else if (view === "vendedor" && parts[1]) showSeller(parts[1]);
-  else if (view === "favoritos") showFavs();
-  else if (view) { location.hash = ""; return; }
-  else drawSeen();
+
+  if (view === "anunciar") {
+    $("done").hidden = true;
+    $("formArea").hidden = false;
+  } else if (view === "produto" && parts[1]) {
+    showProduct(parts[1]);
+  } else if (view === "vendedor" && parts[1]) {
+    showSeller(parts[1]);
+  } else if (view === "favoritos") {
+    showFavs();
+  } else if (view) {
+    location.hash = "";
+    return;
+  } else {
+    drawSeen();
+  }
+
   window.scrollTo(0, 0);
 }
+
 window.addEventListener("hashchange", go);
 
-drawChips(); refresh(); go();
+drawChips();
+refresh();
+go();
+
 (function () {
-  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) $("inapp").hidden = false;
-  let r = false; try { r = !!sessionStorage.getItem("montra-picking"); sessionStorage.removeItem("montra-picking"); } catch {}
-  if (r) photoHint("A página recarregou quando escolheste a fotografia (falta de memória ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.", true);
+  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) {
+    $("inapp").hidden = false;
+  }
+
+  let r = false;
+
+  try {
+    r = !!sessionStorage.getItem("montra-picking");
+    sessionStorage.removeItem("montra-picking");
+  } catch {}
+
+  if (r) {
+    photoHint(
+      "A página recarregou quando escolheste a fotografia (falta de memória ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.",
+      true
+    );
+  }
 })();
 </script>
 </body>
-</html>
+          </html>
