@@ -1541,7 +1541,8 @@ function authErr(e) {
   if (/not confirmed/i.test(m)) return "Confirma primeiro o teu email (vê também o spam).";
   if (/rate limit|too many/i.test(m)) return "Demasiadas tentativas. Tenta daqui a alguns minutos.";
   if (/password/i.test(m) && /character|weak/i.test(m)) return "Escolhe uma palavra-passe mais forte (mínimo 6 caracteres).";
-  return friendly(e);
+  const g = friendly(e);
+  return /inesperado/.test(g) ? "Não foi possível continuar: " + m : g;
 }
 
 const fld = (id, label, attrs) => h("div", { class: "field" }, h("label", { for: id, text: label }), h("input", { id, ...attrs }));
