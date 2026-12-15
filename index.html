@@ -227,10 +227,10 @@ footer a{color:var(--green);font-weight:600}
         <span class="lbl" id="photoLbl">Fotografias <span class="hint" id="pcount" style="display:inline"></span></span>
         <div class="thumbs" id="thumbs" hidden></div>
         <div id="chooser">
-          <label class="drop" id="drop" for="photoGallery"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong id="dropTxt">Escolher fotografia</strong><span id="dropSub">Abre a galeria ou os Ficheiros. JPG, PNG ou WEBP</span></label>
+          <label class="drop" id="drop" for="photoGallery"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong id="dropTxt">Escolher fotografia</strong><span id="dropSub">Abre o gestor de ficheiros do telemóvel. JPG, PNG ou WEBP</span></label>
           <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
         </div>
-        <input class="vh" id="photoGallery" type="file" accept="image/*" aria-labelledby="photoLbl">
+        <input class="vh" id="photoGallery" type="file" accept=".jpg,.jpeg,.png,.webp" aria-labelledby="photoLbl">
         <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment" aria-label="Tirar fotografia">
         <div class="hint" id="photoHint" role="status" aria-live="polite">As imagens são reduzidas automaticamente antes do envio.</div>
       </div>
@@ -1246,45 +1246,8 @@ function addFiles(list, input) {
   });
 }
 
-// Alguns navegadores Android/WebView regressam da galeria sem disparar
-// consistentemente os eventos "input"/"change". O foco/visibilidade funciona
-// como segunda via, sem processar novamente ficheiros já recebidos.
-let pickerOpenedAt = 0;
-let pickerFallbackTimer = null;
-
-function receivePickerFiles(input) {
-  if (!input || !input.files || !input.files.length) return;
-  addFiles(input.files, input);
-}
-
 ["photoGallery", "photoCam"].forEach(id => {
-  const input = $(id);
-
-  input.addEventListener("click", () => {
-    pickerOpenedAt = Date.now();
-    try { sessionStorage.setItem("montra-picking", "1"); } catch {}
-  });
-
-  ["change", "input"].forEach(ev => {
-    input.addEventListener(ev, e => {
-      pickerOpenedAt = 0;
-      receivePickerFiles(e.target);
-    });
-  });
-});
-
-function recoverPickerSelection() {
-  if (!pickerOpenedAt || Date.now() - pickerOpenedAt > 120000) return;
-  clearTimeout(pickerFallbackTimer);
-  pickerFallbackTimer = setTimeout(() => {
-    ["photoGallery", "photoCam"].forEach(id => receivePickerFiles($(id)));
-    pickerOpenedAt = 0;
-  }, 450);
-}
-
-window.addEventListener("focus", recoverPickerSelection);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) recoverPickerSelection();
+  ["change", "input"].forEach(ev => $(id).addEventListener(ev, e => addFiles(e.target.files, e.target)));
 });
 
 ["drop", "camBtn"].forEach(id => {
@@ -1295,8 +1258,8 @@ document.addEventListener("visibilitychange", () => {
 
 function initPicker() {
   $("photoGallery").multiple = MULTI;
-  $("dropTxt").textContent = MULTI ? "Escolher fotografias" : "Escolher fotografia";
-  $("dropSub").textContent = MULTI ? "Até " + MAX_PHOTOS + " fotografias. Abre a galeria ou os Ficheiros." : "Abre a galeria ou os Ficheiros. JPG, PNG ou WEBP";
+  $("dropTxt").textContent = MULTI ? "Escolher ficheiros" : "Escolher ficheiro";
+  $("dropSub").textContent = MULTI ? "Até " + MAX_PHOTOS + " fotografias. Seleciona no gestor de ficheiros do telemóvel." : "Abre o gestor de ficheiros do telemóvel. JPG, PNG ou WEBP";
   drawThumbs();
 }
 
