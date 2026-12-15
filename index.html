@@ -126,6 +126,44 @@ button,input,select,textarea{font:inherit;color:inherit}
 .trust a{color:var(--err);font-weight:600}
 .shead{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:6px 0 10px}
 .shead h1{font-family:var(--display);font-size:28px;margin:0 0 4px}
+
+/* Perfil da conta */
+.profile-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#f0f7f2 100%);border:1px solid #d6e4da;border-radius:18px;padding:22px;margin:6px 0 28px;box-shadow:0 8px 28px rgba(11,90,60,.06)}
+.profile-hero:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--green),#66a985)}
+.profile-top{display:flex;align-items:center;gap:15px;min-width:0}
+.profile-avatar{width:68px;height:68px;flex:none;border-radius:20px;display:grid;place-items:center;background:var(--green);color:#fff;font-family:var(--display);font-size:25px;font-weight:800;letter-spacing:-.04em;box-shadow:0 5px 14px rgba(11,90,60,.18)}
+.profile-identity{min-width:0;flex:1}
+.profile-identity h1{font-family:var(--display);font-size:clamp(24px,5vw,31px);line-height:1.1;letter-spacing:-.025em;margin:0 0 7px;overflow-wrap:anywhere}
+.profile-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.profile-tag{display:inline-flex;align-items:center;min-height:27px;padding:3px 10px;border-radius:999px;background:#e4f0e9;color:var(--green);font-size:12px;font-weight:700}
+.profile-tag.role{background:#14201a;color:#fff}
+.profile-handle{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.profile-detail{min-width:0;background:rgba(255,255,255,.82);border:1px solid #e1e9e3;border-radius:12px;padding:11px 13px}
+.profile-detail small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:3px}
+.profile-detail strong{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0 0}
+.profile-actions .btn{flex:1 1 145px}
+.profile-actions .btn.logout{color:#a52a24;border-color:#e7c8c5}
+.profile-actions .btn.logout:hover{background:#fff3f2}
+.profile-section{margin:26px 0 30px}
+.profile-section .listhead{margin:0 0 14px;align-items:center}
+.profile-section .listhead h2{font-size:21px}
+.profile-edit-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:6px 0 22px;box-shadow:0 5px 20px rgba(20,32,26,.04)}
+.profile-edit-title{font-family:var(--display);font-size:23px;margin:0 0 5px}
+.profile-edit-sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.profile-edit-card .field{margin-bottom:15px}
+.profile-edit-card .acts{margin:18px 0 0}
+.profile-edit-card .acts .btn{flex:1 1 130px}
+@media(max-width:420px){
+ .profile-hero{padding:18px 15px;border-radius:15px}
+ .profile-avatar{width:58px;height:58px;border-radius:17px;font-size:22px}
+ .profile-details{grid-template-columns:1fr}
+ .profile-actions{display:grid;grid-template-columns:1fr 1fr}
+ .profile-actions .btn{padding:0 10px;font-size:14px}
+ .profile-section .listhead{align-items:flex-start}
+ .profile-section .listhead h2{font-size:19px}
+}
 .pub{max-width:600px}
 .pub h1{font-family:var(--display);font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 6px}
 .lead{color:var(--muted);margin:0 0 24px}
@@ -1519,8 +1557,14 @@ async function loadMe() {
     if (u && !u.is_anonymous) {
       me = u;
       const m = u.user_metadata || {};
-      const r = await db.from("profiles").select("name,whatsapp,role").eq("id", u.id).maybeSingle();
-      profile = r.data || { name: m.name || "", whatsapp: m.whatsapp || "", role: m.role || "buyer" };
+      const r = await db.from("profiles").select("name,whatsapp,role,username").eq("id", u.id).maybeSingle();
+      profile = r.data || {
+        name: m.name || "",
+        whatsapp: m.whatsapp || "",
+        role: m.role || "buyer",
+        username: m.username || ""
+      };
+      if (profile && !profile.username) profile.username = m.username || "";
     }
   }
   const a = $("navAcc");
@@ -1537,9 +1581,12 @@ if (db) db.auth.onAuthStateChange(ev => {
 function authErr(e) {
   const m = String(e && e.message || e);
   if (/invalid login/i.test(m)) return "Email ou palavra-passe incorretos.";
+  if (/nome de utilizador ou palavra-passe incorretos/i.test(m)) return "Nome de utilizador ou palavra-passe incorretos.";
   if (/already registered|already been registered/i.test(m)) return "Já existe uma conta com este email. Entra com ela.";
+  if (/este nome de utilizador já está em uso/i.test(m)) return "Este nome de utilizador já está em uso. Escolhe outro.";
+  if (/nome de utilizador ou código de recuperação incorretos|este código já foi utilizado|código de recuperação inválido/i.test(m)) return m;
   if (/not confirmed/i.test(m)) return "Confirma primeiro o teu email (vê também o spam).";
-  if (/rate limit|too many/i.test(m)) return "Demasiadas tentativas. Tenta daqui a alguns minutos.";
+  if (/rate limit|too many|demasiadas tentativas/i.test(m)) return "Demasiadas tentativas. Aguarda antes de tentar novamente.";
   if (/password/i.test(m) && /character|weak/i.test(m)) return "Escolhe uma palavra-passe mais forte (mínimo 6 caracteres).";
   const g = friendly(e);
   return /inesperado/.test(g) ? "Não foi possível continuar: " + m : g;
@@ -1551,18 +1598,83 @@ const setMsg = (box, t) => { box.textContent = t || ""; box.hidden = !t; };
 const validEmail = e => /^\S+@\S+\.\S+$/.test(e);
 const linkStyle = "color:var(--green);font-weight:600";
 
+async function usernameAuth(body) {
+  const { data, error } = await db.functions.invoke("username-auth", { body });
+  if (error) {
+    let message = error.message || "Não foi possível concluir a operação.";
+    try {
+      if (error.context && typeof error.context.json === "function") {
+        const payload = await error.context.json();
+        if (payload && payload.error) message = payload.error;
+      }
+    } catch {}
+    throw new Error(message);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data || {};
+}
+
+async function applyAuthSession(session) {
+  if (!session || !session.access_token || !session.refresh_token) {
+    throw new Error("O servidor não devolveu uma sessão válida. Tenta entrar novamente.");
+  }
+  const { error } = await db.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token
+  });
+  if (error) throw error;
+}
+
+function showRecoveryCode(code, heading, message) {
+  const codeBox = h("code", {
+    style: "display:block;padding:16px;background:#f1f5f2;border:1px solid var(--line);border-radius:8px;font-size:17px;font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere;text-align:center"
+  }, code);
+  const copy = h("button", {
+    class: "btn ghost full",
+    type: "button",
+    text: "Copiar código",
+    onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        toast("Código copiado.");
+      } catch {
+        const area = h("textarea", { readonly: true, text: code, style: "position:fixed;opacity:0" });
+        document.body.append(area); area.select();
+        try { document.execCommand("copy"); toast("Código copiado."); } catch {}
+        area.remove();
+      }
+    }
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" },
+    h("div", { class: "done" },
+      h("h2", { text: heading || "Guarda o teu código de recuperação" }),
+      h("p", { text: message || "Este código é apresentado uma única vez. Guarda-o num local privado. Não o partilhes." }),
+      codeBox, copy,
+      h("p", { class: "hint", text: "Se perderes este código, a Montra não poderá recuperar a conta por email. Depois de o utilizares, receberás um código novo." }),
+      h("a", { class: "btn full", href: "#/perfil", text: "Continuar" })
+    )
+  ));
+}
+
 function showAuth(mode) {
   if (me) { location.hash = "#/perfil"; return; }
   const up = mode === "up", err = msgBox();
   const btn = h("button", { class: "btn full", type: "submit", text: up ? "Criar conta" : "Entrar" });
   const form = h("form", { novalidate: true },
     h("h1", { text: up ? "Criar conta" : "Entrar" }),
-    h("p", { class: "lead", text: up ? "Compra, vende e guarda os teus anúncios e pedidos no teu perfil." : "Entra para publicar anúncios e pedidos." }),
+    h("p", { class: "lead", text: up ? "Cria uma conta com nome de utilizador e palavra-passe. Não precisas de email nem telefone." : "Entra com o teu email (contas antigas) ou nome de utilizador." }),
     err,
     up && fld("au-name", "O teu nome", { maxlength: "80", autocomplete: "name" }),
-    up && fld("au-wa", "WhatsApp", { type: "tel", inputmode: "tel", maxlength: "20", autocomplete: "tel", placeholder: "84 123 4567" }),
+    up && h("div", { class: "field" },
+      h("label", { for: "au-username", text: "Nome de utilizador" }),
+      h("input", { id: "au-username", maxlength: "24", autocomplete: "username", autocapitalize: "none", spellcheck: "false", placeholder: "ex.: mano_123" }),
+      h("div", { class: "hint", text: "3 a 24 caracteres: letras sem acentos, números e underscore (_)." })
+    ),
     up && h("div", { class: "field" }, h("label", { for: "au-role", text: "Quero usar a Montra para" }), h("select", { id: "au-role" }, ROLES())),
-    fld("au-email", "Email", { type: "email", inputmode: "email", autocomplete: "username" }),
+    !up && fld("au-email", "Email ou nome de utilizador", {
+      type: "text", autocomplete: "username", autocapitalize: "none",
+      spellcheck: "false", placeholder: "Email ou nome de utilizador"
+    }),
     fld("au-pw", "Palavra-passe", { type: "password", autocomplete: up ? "new-password" : "current-password" }),
     btn,
     h("p", { class: "hint", style: "text-align:center;margin-top:14px" },
@@ -1571,37 +1683,55 @@ function showAuth(mode) {
       !up && [" · ", h("a", { href: "#/recuperar", text: "Esqueci a palavra-passe", style: linkStyle })])
   );
 
+  const usernameInput = form.querySelector("#au-username");
+  if (usernameInput) usernameInput.addEventListener("input", () => {
+    usernameInput.value = usernameInput.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
+  });
+
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
     const v = id => { const e = form.querySelector("#" + id); return e ? e.value.trim() : ""; };
-    const email = v("au-email"), pw = form.querySelector("#au-pw").value, errs = [];
-    if (!validEmail(email)) errs.push("Indica um email válido.");
-    if (pw.length < 6) errs.push("A palavra-passe precisa de pelo menos 6 caracteres.");
+    const identifier = v("au-email"), pw = form.querySelector("#au-pw").value;
+    const username = v("au-username").toLowerCase();
+    const errs = [];
+    if (pw.length < (up ? 8 : 6)) errs.push(up
+      ? "A palavra-passe precisa de pelo menos 8 caracteres."
+      : "A palavra-passe precisa de pelo menos 6 caracteres.");
     if (up && v("au-name").length < 2) errs.push("Indica o teu nome.");
-    if (up && !waLink(v("au-wa"), "x")) errs.push("Indica um WhatsApp válido. Exemplo: 84 123 4567.");
+    if (up && !/^[a-z0-9_]{3,24}$/.test(username)) errs.push("O nome de utilizador deve ter 3 a 24 caracteres (letras, números ou _).");
+    if (!up && !identifier) errs.push("Indica o teu email ou nome de utilizador.");
+    if (!up && identifier.includes("@") && !validEmail(identifier)) errs.push("Indica um email válido.");
+    if (!up && !identifier.includes("@") && !/^[a-z0-9_]{3,24}$/i.test(identifier)) errs.push("Indica um nome de utilizador válido.");
     if (errs.length) return setMsg(err, errs.join(" "));
     if (!db) return setMsg(err, "Não foi possível ligar ao servidor.");
 
     setMsg(err, ""); btn.disabled = true; btn.textContent = "A aguardar...";
     try {
       if (up) {
-        const { data, error } = await db.auth.signUp({ email, password: pw,
-          options: { data: { name: v("au-name"), whatsapp: v("au-wa"), role: v("au-role") } } });
-        if (error) throw error;
-        if (!data.session) {
-          form.replaceChildren(h("div", { class: "done" },
-            h("h2", { text: "Confirma o teu email" }),
-            h("p", { text: "Enviámos uma ligação para " + email + ". Abre-a para ativares a conta e depois entra." }),
-            h("a", { class: "btn", href: "#/entrar", text: "Entrar" })));
-          return;
-        }
-      } else {
-        const { error } = await db.auth.signInWithPassword({ email, password: pw });
-        if (error) throw error;
+        const data = await usernameAuth({
+          action: "signup",
+          name: v("au-name"),
+          username,
+          password: pw,
+          role: v("au-role")
+        });
+        await applyAuthSession(data.session);
+        await loadMe();
+        showRecoveryCode(data.recovery_code, "Conta criada!", "A tua conta está pronta. Guarda este código de recuperação agora: ele não voltará a ser apresentado.");
+        return;
       }
+
+      if (identifier.includes("@")) {
+        const { error } = await db.auth.signInWithPassword({ email: identifier, password: pw });
+        if (error) throw error;
+      } else {
+        const data = await usernameAuth({ action: "login", username: identifier.toLowerCase(), password: pw });
+        await applyAuthSession(data.session);
+      }
+
       await loadMe();
       const to = backTo || "#/perfil"; backTo = "";
-      toast(up ? "Conta criada." : "Sessão iniciada.");
+      toast("Sessão iniciada.");
       location.hash = to;
     } catch (e) {
       setMsg(err, authErr(e));
@@ -1614,22 +1744,73 @@ function showAuth(mode) {
 
 function showRecover() {
   const err = msgBox();
+  const identifier = h("input", {
+    id: "rc-identifier",
+    type: "text",
+    autocomplete: "username",
+    autocapitalize: "none",
+    spellcheck: "false",
+    placeholder: "Email ou nome de utilizador"
+  });
+  const extra = h("div", { hidden: true },
+    fld("rc-code", "Código de recuperação", { type: "text", autocomplete: "off", autocapitalize: "characters", placeholder: "MON-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" }),
+    fld("rc-password", "Nova palavra-passe", { type: "password", autocomplete: "new-password" })
+  );
   const form = h("form", { novalidate: true },
     h("h1", { text: "Recuperar palavra-passe" }),
-    h("p", { class: "lead", text: "Indica o teu email e enviamos uma ligação para criares uma nova palavra-passe." }),
-    err, fld("rc-email", "Email", { type: "email", inputmode: "email", autocomplete: "username" }),
-    h("button", { class: "btn full", type: "submit", text: "Enviar ligação" }));
+    h("p", { class: "lead", text: "Contas antigas: indica o email para receber uma ligação. Contas novas: usa o nome de utilizador, o código de recuperação e uma nova palavra-passe." }),
+    err,
+    h("div", { class: "field" }, h("label", { for: "rc-identifier", text: "Email ou nome de utilizador" }), identifier),
+    extra,
+    h("button", { class: "btn full", type: "submit", text: "Continuar" })
+  );
+
+  identifier.addEventListener("input", () => {
+    const isEmail = identifier.value.trim().includes("@");
+    extra.hidden = isEmail || !identifier.value.trim();
+  });
+
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const email = form.querySelector("#rc-email").value.trim();
-    if (!validEmail(email)) return setMsg(err, "Indica um email válido.");
+    const value = identifier.value.trim();
+    if (!value) return setMsg(err, "Indica o teu email ou nome de utilizador.");
+    if (!db) return setMsg(err, "Não foi possível ligar ao servidor.");
     setMsg(err, "");
-    const { error } = await db.auth.resetPasswordForEmail(email, {
-  redirectTo: "https://montra-marketplace.vercel.app/"
-});
-    if (error) return setMsg(err, authErr(error));
-    form.replaceChildren(h("div", { class: "done" }, h("h2", { text: "Verifica o teu email" }),
-      h("p", { text: "Se existir uma conta com " + email + ", enviámos uma ligação para criares uma nova palavra-passe." })));
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true; submit.textContent = "A processar...";
+    try {
+      if (value.includes("@")) {
+        if (!validEmail(value)) throw new Error("Indica um email válido.");
+        const { error } = await db.auth.resetPasswordForEmail(value, {
+          redirectTo: "https://montra-marketplace.vercel.app/"
+        });
+        if (error) throw error;
+        form.replaceChildren(h("div", { class: "done" },
+          h("h2", { text: "Verifica o teu email" }),
+          h("p", { text: "Se existir uma conta com " + value + ", enviámos uma ligação para criares uma nova palavra-passe." })));
+      } else {
+        const username = value.toLowerCase();
+        const code = form.querySelector("#rc-code").value.trim().toUpperCase();
+        const password = form.querySelector("#rc-password").value;
+        if (!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error("Indica um nome de utilizador válido.");
+        if (!code) throw new Error("Indica o teu código de recuperação.");
+        if (password.length < 8) throw new Error("A nova palavra-passe precisa de pelo menos 8 caracteres.");
+        const data = await usernameAuth({ action: "recover", username, recovery_code: code, password });
+        if (data.session) await applyAuthSession(data.session);
+        await loadMe();
+        if (data.recovery_code) {
+          showRecoveryCode(data.recovery_code, "Palavra-passe atualizada", "Guarda o teu novo código de recuperação. O código anterior já não pode ser utilizado.");
+        } else {
+          form.replaceChildren(h("div", { class: "done" },
+            h("h2", { text: "Palavra-passe atualizada" }),
+            h("p", { text: data.message || "Entra com a tua nova palavra-passe." }),
+            h("a", { class: "btn", href: "#/entrar", text: "Entrar" })));
+        }
+      }
+    } catch (e) {
+      setMsg(err, authErr(e));
+      submit.disabled = false; submit.textContent = "Continuar";
+    }
   });
   page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
 }
@@ -1706,48 +1887,169 @@ function fill(grid, query, render, emptyText) {
 
 function showProfile() {
   if (!me) { backTo = "#/perfil"; location.hash = "#/entrar"; return; }
-  const head = h("div", { class: "shead" }), ads = h("div", { class: "grid" }), reqs = h("div", { class: "grid" });
-  const sec = (t, cta, g) => h("div", {}, h("div", { class: "listhead" }, h("h2", { text: t }), cta), g);
-  const adsSec = sec("Os meus anúncios", h("a", { class: "btn sm", href: "#anunciar", text: "Publicar" }), ads);
-  const reqSec = sec("Os meus pedidos", h("a", { class: "btn sm", href: "#/pedir", text: "Pedir produto" }), reqs);
+
+  const head = h("section", { class: "profile-hero" });
+  const ads = h("div", { class: "grid" });
+  const reqs = h("div", { class: "grid" });
+
+  const sec = (title, cta, grid) => h("section", { class: "profile-section" },
+    h("div", { class: "listhead" }, h("h2", { text: title }), cta),
+    grid
+  );
+
+  const adsSec = sec(
+    "Os meus anúncios",
+    h("a", { class: "btn sm", href: "#anunciar", text: "＋ Publicar" }),
+    ads
+  );
+
+  const reqSec = sec(
+    "Os meus pedidos",
+    h("a", { class: "btn sm", href: "#/pedir", text: "＋ Pedir produto" }),
+    reqs
+  );
+
+  function initials(name) {
+    const parts = String(name || "Montra").trim().split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
+  }
 
   function paintHead() {
-    head.replaceChildren(
-      h("h1", { text: profile.name || "O meu perfil" }),
-      h("div", { class: "meta", text: (WHO[profile.role] || "Comprador") + " · " + me.email }),
-      h("div", { class: "meta", text: "WhatsApp: " + (profile.whatsapp || "não indicado") }),
-      h("div", { class: "acts", style: "margin-top:12px" },
-        h("button", { class: "btn ghost", type: "button", text: "Editar perfil", onclick: paintEdit }),
-        h("button", { class: "btn ghost", type: "button", text: "Sair", onclick: logout })));
+    const displayName = profile.name || "O meu perfil";
+    const roleName = WHO[profile.role] || "Comprador";
+    const handle = profile.username ? "@" + profile.username : (me.email || "Conta Montra");
+    const whatsapp = profile.whatsapp || "Ainda não indicado";
+
+    const identity = h("div", { class: "profile-top" },
+      h("div", { class: "profile-avatar", "aria-hidden": "true", text: initials(displayName) }),
+      h("div", { class: "profile-identity" },
+        h("h1", { text: displayName }),
+        h("div", { class: "profile-tags" },
+          h("span", { class: "profile-tag role", text: roleName }),
+          profile.username && h("span", { class: "profile-tag", text: "Conta Montra" })
+        ),
+        h("div", { class: "profile-handle", text: handle })
+      )
+    );
+
+    const details = h("div", { class: "profile-details" },
+      h("div", { class: "profile-detail" },
+        h("small", { text: "WhatsApp" }),
+        h("strong", { text: whatsapp })
+      ),
+      h("div", { class: "profile-detail" },
+        h("small", { text: "Tipo de conta" }),
+        h("strong", { text: roleName })
+      )
+    );
+
+    const actions = h("div", { class: "profile-actions" },
+      h("button", {
+        class: "btn",
+        type: "button",
+        onclick: paintEdit
+      }, icon("user"), "Editar perfil"),
+      h("button", {
+        class: "btn ghost logout",
+        type: "button",
+        onclick: logout
+      }, "Terminar sessão")
+    );
+
+    head.replaceChildren(identity, details, actions);
   }
 
   function paintEdit() {
     const err = msgBox();
-    const form = h("form", { novalidate: true }, h("h2", { text: "Editar perfil" }), err,
+    const form = h("form", { class: "profile-edit-card", novalidate: true },
+      h("h2", { class: "profile-edit-title", text: "Editar perfil" }),
+      h("p", { class: "profile-edit-sub", text: "Mantém os teus dados atualizados para facilitar a utilização da Montra." }),
+      err,
       fld("pf-name", "Nome", { maxlength: "80", value: profile.name || "" }),
-      fld("pf-wa", "WhatsApp", { type: "tel", inputmode: "tel", maxlength: "20", value: profile.whatsapp || "" }),
-      h("div", { class: "field" }, h("label", { for: "pf-role", text: "Uso a Montra para" }), h("select", { id: "pf-role" }, ROLES())),
+      fld("pf-wa", "WhatsApp (opcional)", {
+        type: "tel",
+        inputmode: "tel",
+        maxlength: "20",
+        value: profile.whatsapp || "",
+        placeholder: "84 123 4567"
+      }),
+      h("div", { class: "field" },
+        h("label", { for: "pf-role", text: "Como utilizas a Montra?" }),
+        h("select", { id: "pf-role" }, ROLES())
+      ),
       h("div", { class: "acts" },
-        h("button", { class: "btn", type: "submit", text: "Guardar" }),
-        h("button", { class: "btn ghost", type: "button", text: "Cancelar", onclick: paintHead })));
+        h("button", { class: "btn", type: "submit" }, icon("check"), "Guardar alterações"),
+        h("button", { class: "btn ghost", type: "button", onclick: paintHead }, "Cancelar")
+      )
+    );
+
     form.querySelector("#pf-role").value = profile.role || "buyer";
+
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
-      const name = form.querySelector("#pf-name").value.trim(), wa = form.querySelector("#pf-wa").value.trim(), role = form.querySelector("#pf-role").value;
-      if (name.length < 2) return setMsg(err, "Indica o teu nome.");
-      if (!waLink(wa, "x")) return setMsg(err, "Indica um WhatsApp válido. Exemplo: 84 123 4567.");
-      const { error } = await db.from("profiles").upsert({ id: me.id, name, whatsapp: wa, role });
-      if (error) return setMsg(err, friendly(error));
-      profile = { name, whatsapp: wa, role };
-      paintHead(); toast("Perfil guardado.");
+
+      const name = form.querySelector("#pf-name").value.trim();
+      const wa = form.querySelector("#pf-wa").value.trim();
+      const role = form.querySelector("#pf-role").value;
+      const saveBtn = form.querySelector('button[type="submit"]');
+
+      if (name.length < 2) return setMsg(err, "Indica um nome válido.");
+      if (wa && !waLink(wa, "x")) return setMsg(err, "Indica um WhatsApp válido. Exemplo: 84 123 4567.");
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "A guardar...";
+
+      const { error } = await db.from("profiles").upsert({
+        id: me.id,
+        name,
+        whatsapp: wa || null,
+        role,
+        username: profile.username || null
+      });
+
+      if (error) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Guardar alterações";
+        return setMsg(err, friendly(error));
+      }
+
+      profile = { ...profile, name, whatsapp: wa, role };
+      paintHead();
+      toast("Perfil atualizado com sucesso.");
     });
+
     head.replaceChildren(form);
+    form.querySelector("#pf-name").focus();
   }
 
   paintHead();
-  page.replaceChildren(backLink(), head, ...(profile.role === "seller" ? [adsSec, reqSec] : [reqSec, adsSec]));
-  fill(ads, db.from("products").select(COLS + ",status").eq("user_id", me.id).order("created_at", { ascending: false }).limit(50), myAdCard, "Ainda não publicaste anúncios.");
-  fill(reqs, db.from("requests").select("id,title,budget_mzn,category,status,created_at").eq("buyer_id", me.id).order("created_at", { ascending: false }).limit(50), myReqCard, "Ainda não fizeste pedidos.");
+  page.replaceChildren(
+    backLink(),
+    head,
+    ...(profile.role === "seller" ? [adsSec, reqSec] : [reqSec, adsSec])
+  );
+
+  fill(
+    ads,
+    db.from("products")
+      .select(COLS + ",status")
+      .eq("user_id", me.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    myAdCard,
+    "Ainda não publicaste anúncios."
+  );
+
+  fill(
+    reqs,
+    db.from("requests")
+      .select("id,title,budget_mzn,category,status,created_at")
+      .eq("buyer_id", me.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    myReqCard,
+    "Ainda não fizeste pedidos."
+  );
 }
 
 /* ---------- navegação ---------- */
