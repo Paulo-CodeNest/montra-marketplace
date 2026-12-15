@@ -160,6 +160,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;z-index:20;max-width:90%}
 footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff}
 footer a{color:var(--green);font-weight:600}
+.subnav{background:#fff;border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;gap:4px}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:600}
+.subnav a:hover{color:var(--green)}
+.iconbtn.on{background:var(--tint)}
 @media(max-width:380px){.nav .btn.sm{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -175,17 +180,18 @@ footer a{color:var(--green);font-weight:600}
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
 </svg>
 
 <header class="top"><div class="wrap">
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
-    <a class="iconbtn" href="#/favoritos" aria-label="Favoritos"><svg class="ic"><use href="#i-heart"/></svg></a>
-    <a class="btn ghost sm" href="#/pedidos">Pedidos</a>
+    <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
   </nav>
 </div></header>
+<div class="subnav"><div class="wrap"><a href="#/pedidos">Pedidos</a><a href="#/favoritos">Favoritos</a></div></div>
 
 <main>
 <div id="viewHome">
@@ -342,6 +348,7 @@ function waLink(raw, productName) {
 function friendly(err) {
   const m = String(err && (err.message || err) || "");
 
+  if (/sessao_terminada/i.test(m)) return "A tua sessão terminou. Entra de novo para publicar.";
   if (/whatsapp_obrigatorio/i.test(m)) return "O número de WhatsApp é obrigatório. Indica um número válido.";
   if (/check constraint/i.test(m)) return "Algum dos dados não é aceite pelo servidor. Confirma os campos e tenta de novo.";
   if (/row-level security|violates/i.test(m)) return "O servidor recusou o envio. Tenta de novo; se continuar, contacta a Montra no WhatsApp.";
@@ -1094,6 +1101,10 @@ function showRequestForm() {
     }
   });
 
+  if (profile) {
+    form.querySelector("#rq-name").value = profile.name || "";
+    form.querySelector("#rq-wa").value = profile.whatsapp || "";
+  }
   page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
 }
 
@@ -1351,32 +1362,18 @@ function validate() {
   return e;
 }
 
-/*
- * Os utilizadores não precisam de criar conta nem iniciar sessão manualmente.
- * O Supabase cria automaticamente uma sessão anónima quando necessário.
- */
+/* Publicar exige uma conta com sessão iniciada (não anónima). */
 async function ensureUser() {
   if (!db) {
     throw new Error("Não foi possível ligar ao servidor. Verifica a internet e recarrega a página.");
   }
 
   const current = await db.auth.getSession();
-
   if (current.error) throw current.error;
 
-  if (current.data?.session?.user) {
-    return current.data.session.user;
-  }
-
-  const r = await db.auth.signInAnonymously();
-
-  if (r.error) throw r.error;
-
-  if (!r.data?.user) {
-    throw new Error("Não foi possível iniciar a sessão.");
-  }
-
-  return r.data.user;
+  const u = current.data?.session?.user;
+  if (!u || u.is_anonymous) throw new Error("sessao_terminada");
+  return u;
 }
 
 const adKey = () =>
@@ -1493,7 +1490,9 @@ $("pform").addEventListener("submit", async ev => {
     // Diagnóstico temporário: mostrar a etapa e a mensagem original do servidor.
     // Remover esta mensagem técnica depois de identificar e corrigir a causa.
     const detail = String(err && (err.message || err) || "Erro sem mensagem");
-    showErrors(["Diagnóstico — etapa " + stage + ": " + detail]);
+    showErrors([/sessao_terminada/.test(detail)
+      ? friendly(err)
+      : "Diagnóstico — etapa " + stage + ": " + detail]);
 
   } finally {
     btn.disabled = false;
@@ -1507,12 +1506,260 @@ $("another").addEventListener("click", () => {
   $("pubTitle").focus();
 });
 
+/* ---------- conta: entrar, registo, perfil ---------- */
+let me = null, profile = null, backTo = "";
+const WHO = { buyer: "Comprador", seller: "Vendedor" };
+const ROLES = () => [h("option", { value: "buyer", text: "Comprar (comprador)" }), h("option", { value: "seller", text: "Vender (vendedor)" })];
+
+async function loadMe() {
+  me = null; profile = null;
+  if (db) {
+    const { data } = await db.auth.getSession();
+    const u = data.session && data.session.user;
+    if (u && !u.is_anonymous) {
+      me = u;
+      const m = u.user_metadata || {};
+      const r = await db.from("profiles").select("name,whatsapp,role").eq("id", u.id).maybeSingle();
+      profile = r.data || { name: m.name || "", whatsapp: m.whatsapp || "", role: m.role || "buyer" };
+    }
+  }
+  const a = $("navAcc");
+  a.href = me ? "#/perfil" : "#/entrar";
+  a.setAttribute("aria-label", me ? "O meu perfil" : "Entrar ou criar conta");
+  a.classList.toggle("on", !!me);
+}
+
+if (db) db.auth.onAuthStateChange(ev => {
+  if (ev === "PASSWORD_RECOVERY") setTimeout(() => { location.hash = "#/nova-senha"; }, 0);
+  if (ev === "SIGNED_OUT") setTimeout(loadMe, 0);
+});
+
+function authErr(e) {
+  const m = String(e && e.message || e);
+  if (/invalid login/i.test(m)) return "Email ou palavra-passe incorretos.";
+  if (/already registered|already been registered/i.test(m)) return "Já existe uma conta com este email. Entra com ela.";
+  if (/not confirmed/i.test(m)) return "Confirma primeiro o teu email (vê também o spam).";
+  if (/rate limit|too many/i.test(m)) return "Demasiadas tentativas. Tenta daqui a alguns minutos.";
+  if (/password/i.test(m) && /character|weak/i.test(m)) return "Escolhe uma palavra-passe mais forte (mínimo 6 caracteres).";
+  return friendly(e);
+}
+
+const fld = (id, label, attrs) => h("div", { class: "field" }, h("label", { for: id, text: label }), h("input", { id, ...attrs }));
+const msgBox = () => h("div", { class: "fmsg", role: "alert", hidden: true });
+const setMsg = (box, t) => { box.textContent = t || ""; box.hidden = !t; };
+const validEmail = e => /^\S+@\S+\.\S+$/.test(e);
+const linkStyle = "color:var(--green);font-weight:600";
+
+function showAuth(mode) {
+  if (me) { location.hash = "#/perfil"; return; }
+  const up = mode === "up", err = msgBox();
+  const btn = h("button", { class: "btn full", type: "submit", text: up ? "Criar conta" : "Entrar" });
+  const form = h("form", { novalidate: true },
+    h("h1", { text: up ? "Criar conta" : "Entrar" }),
+    h("p", { class: "lead", text: up ? "Compra, vende e guarda os teus anúncios e pedidos no teu perfil." : "Entra para publicar anúncios e pedidos." }),
+    err,
+    up && fld("au-name", "O teu nome", { maxlength: "80", autocomplete: "name" }),
+    up && fld("au-wa", "WhatsApp", { type: "tel", inputmode: "tel", maxlength: "20", autocomplete: "tel", placeholder: "84 123 4567" }),
+    up && h("div", { class: "field" }, h("label", { for: "au-role", text: "Quero usar a Montra para" }), h("select", { id: "au-role" }, ROLES())),
+    fld("au-email", "Email", { type: "email", inputmode: "email", autocomplete: "username" }),
+    fld("au-pw", "Palavra-passe", { type: "password", autocomplete: up ? "new-password" : "current-password" }),
+    btn,
+    h("p", { class: "hint", style: "text-align:center;margin-top:14px" },
+      up ? "Já tens conta? " : "Ainda não tens conta? ",
+      h("a", { href: up ? "#/entrar" : "#/registo", text: up ? "Entrar" : "Criar conta", style: linkStyle }),
+      !up && [" · ", h("a", { href: "#/recuperar", text: "Esqueci a palavra-passe", style: linkStyle })])
+  );
+
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const v = id => { const e = form.querySelector("#" + id); return e ? e.value.trim() : ""; };
+    const email = v("au-email"), pw = form.querySelector("#au-pw").value, errs = [];
+    if (!validEmail(email)) errs.push("Indica um email válido.");
+    if (pw.length < 6) errs.push("A palavra-passe precisa de pelo menos 6 caracteres.");
+    if (up && v("au-name").length < 2) errs.push("Indica o teu nome.");
+    if (up && !waLink(v("au-wa"), "x")) errs.push("Indica um WhatsApp válido. Exemplo: 84 123 4567.");
+    if (errs.length) return setMsg(err, errs.join(" "));
+    if (!db) return setMsg(err, "Não foi possível ligar ao servidor.");
+
+    setMsg(err, ""); btn.disabled = true; btn.textContent = "A aguardar...";
+    try {
+      if (up) {
+        const { data, error } = await db.auth.signUp({ email, password: pw,
+          options: { data: { name: v("au-name"), whatsapp: v("au-wa"), role: v("au-role") } } });
+        if (error) throw error;
+        if (!data.session) {
+          form.replaceChildren(h("div", { class: "done" },
+            h("h2", { text: "Confirma o teu email" }),
+            h("p", { text: "Enviámos uma ligação para " + email + ". Abre-a para ativares a conta e depois entra." }),
+            h("a", { class: "btn", href: "#/entrar", text: "Entrar" })));
+          return;
+        }
+      } else {
+        const { error } = await db.auth.signInWithPassword({ email, password: pw });
+        if (error) throw error;
+      }
+      await loadMe();
+      const to = backTo || "#/perfil"; backTo = "";
+      toast(up ? "Conta criada." : "Sessão iniciada.");
+      location.hash = to;
+    } catch (e) {
+      setMsg(err, authErr(e));
+    } finally {
+      btn.disabled = false; btn.textContent = up ? "Criar conta" : "Entrar";
+    }
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
+}
+
+function showRecover() {
+  const err = msgBox();
+  const form = h("form", { novalidate: true },
+    h("h1", { text: "Recuperar palavra-passe" }),
+    h("p", { class: "lead", text: "Indica o teu email e enviamos uma ligação para criares uma nova palavra-passe." }),
+    err, fld("rc-email", "Email", { type: "email", inputmode: "email", autocomplete: "username" }),
+    h("button", { class: "btn full", type: "submit", text: "Enviar ligação" }));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const email = form.querySelector("#rc-email").value.trim();
+    if (!validEmail(email)) return setMsg(err, "Indica um email válido.");
+    setMsg(err, "");
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) return setMsg(err, authErr(error));
+    form.replaceChildren(h("div", { class: "done" }, h("h2", { text: "Verifica o teu email" }),
+      h("p", { text: "Se existir uma conta com " + email + ", enviámos uma ligação para criares uma nova palavra-passe." })));
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
+}
+
+function showNewPass() {
+  const err = msgBox();
+  const form = h("form", { novalidate: true },
+    h("h1", { text: "Nova palavra-passe" }), err,
+    fld("np-pw", "Nova palavra-passe", { type: "password", autocomplete: "new-password" }),
+    h("button", { class: "btn full", type: "submit", text: "Guardar" }));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = form.querySelector("#np-pw").value;
+    if (pw.length < 6) return setMsg(err, "A palavra-passe precisa de pelo menos 6 caracteres.");
+    const { error } = await db.auth.updateUser({ password: pw });
+    if (error) return setMsg(err, authErr(error));
+    await loadMe(); toast("Palavra-passe atualizada."); location.hash = "#/perfil";
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
+}
+
+async function logout() {
+  await db.auth.signOut();
+  await loadMe();
+  toast("Sessão terminada.");
+  location.hash = "";
+}
+
+const pathsOf = p => ((p.images && p.images.length) ? p.images : [p.image_url]).map(u => {
+  const i = String(u || "").indexOf("/" + BUCKET + "/");
+  return i >= 0 ? decodeURIComponent(u.slice(i + BUCKET.length + 2).split("?")[0]) : null;
+}).filter(Boolean);
+
+async function delMine(table, row, el, files) {
+  if (!confirm("Apagar «" + (row.name || row.title) + "»? Esta ação não pode ser desfeita.")) return;
+  const { data, error } = await db.from(table).delete().eq("id", row.id).select("id");
+  if (error || !data || !data.length) { toast("Não foi possível apagar."); return; }
+  if (files && files.length) db.storage.from(BUCKET).remove(files).catch(() => {});
+  el.remove(); toast("Apagado.");
+}
+
+const delBtn = fn => h("button", { class: "btn ghost sm", type: "button", text: "Apagar", style: "color:var(--err);border-color:var(--err)", onclick: fn });
+
+function myAdCard(p) {
+  const ok = p.status === "approved";
+  const el = h("article", { class: "card" },
+    h("div", { class: "thumbbox" }, thumb(p, "thumb"), h("span", { class: "badge" + (ok ? "" : " used"), text: ok ? "Publicado" : "Em revisão" })),
+    h("div", { class: "price", text: money(p.price_mzn) }),
+    h("div", { class: "name", text: p.name }),
+    h("div", { class: "acts", style: "padding:0 12px 12px;margin:0" },
+      ok && h("a", { class: "btn ghost sm", href: "#/produto/" + encodeURIComponent(p.id), text: "Ver" }),
+      delBtn(() => delMine("products", p, el, pathsOf(p)))));
+  return el;
+}
+
+function myReqCard(r) {
+  const ok = r.status === "approved";
+  const el = h("article", { class: "card rq" },
+    h("div", { class: "price", text: r.budget_mzn ? "Até " + money(r.budget_mzn) : "Sem orçamento" }),
+    h("div", { class: "name", text: "Procuro: " + r.title }),
+    h("div", { class: "meta", text: r.category + " · " + (ok ? "Publicado" : "Em revisão") }),
+    h("div", { class: "acts", style: "padding:8px 12px;margin:0" }, delBtn(() => delMine("requests", r, el))));
+  return el;
+}
+
+function fill(grid, query, render, emptyText) {
+  grid.replaceChildren(h("div", { class: "skel", "aria-hidden": "true" }));
+  query.then(r => {
+    grid.replaceChildren(...(r.error
+      ? [h("div", { class: "state" }, h("p", { text: "Não foi possível carregar." }))]
+      : r.data.length ? r.data.map(render) : [h("div", { class: "state" }, h("p", { text: emptyText }))]));
+  });
+}
+
+function showProfile() {
+  if (!me) { backTo = "#/perfil"; location.hash = "#/entrar"; return; }
+  const head = h("div", { class: "shead" }), ads = h("div", { class: "grid" }), reqs = h("div", { class: "grid" });
+  const sec = (t, cta, g) => h("div", {}, h("div", { class: "listhead" }, h("h2", { text: t }), cta), g);
+  const adsSec = sec("Os meus anúncios", h("a", { class: "btn sm", href: "#anunciar", text: "Publicar" }), ads);
+  const reqSec = sec("Os meus pedidos", h("a", { class: "btn sm", href: "#/pedir", text: "Pedir produto" }), reqs);
+
+  function paintHead() {
+    head.replaceChildren(
+      h("h1", { text: profile.name || "O meu perfil" }),
+      h("div", { class: "meta", text: (WHO[profile.role] || "Comprador") + " · " + me.email }),
+      h("div", { class: "meta", text: "WhatsApp: " + (profile.whatsapp || "não indicado") }),
+      h("div", { class: "acts", style: "margin-top:12px" },
+        h("button", { class: "btn ghost", type: "button", text: "Editar perfil", onclick: paintEdit }),
+        h("button", { class: "btn ghost", type: "button", text: "Sair", onclick: logout })));
+  }
+
+  function paintEdit() {
+    const err = msgBox();
+    const form = h("form", { novalidate: true }, h("h2", { text: "Editar perfil" }), err,
+      fld("pf-name", "Nome", { maxlength: "80", value: profile.name || "" }),
+      fld("pf-wa", "WhatsApp", { type: "tel", inputmode: "tel", maxlength: "20", value: profile.whatsapp || "" }),
+      h("div", { class: "field" }, h("label", { for: "pf-role", text: "Uso a Montra para" }), h("select", { id: "pf-role" }, ROLES())),
+      h("div", { class: "acts" },
+        h("button", { class: "btn", type: "submit", text: "Guardar" }),
+        h("button", { class: "btn ghost", type: "button", text: "Cancelar", onclick: paintHead })));
+    form.querySelector("#pf-role").value = profile.role || "buyer";
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const name = form.querySelector("#pf-name").value.trim(), wa = form.querySelector("#pf-wa").value.trim(), role = form.querySelector("#pf-role").value;
+      if (name.length < 2) return setMsg(err, "Indica o teu nome.");
+      if (!waLink(wa, "x")) return setMsg(err, "Indica um WhatsApp válido. Exemplo: 84 123 4567.");
+      const { error } = await db.from("profiles").upsert({ id: me.id, name, whatsapp: wa, role });
+      if (error) return setMsg(err, friendly(error));
+      profile = { name, whatsapp: wa, role };
+      paintHead(); toast("Perfil guardado.");
+    });
+    head.replaceChildren(form);
+  }
+
+  paintHead();
+  page.replaceChildren(backLink(), head, ...(profile.role === "seller" ? [adsSec, reqSec] : [reqSec, adsSec]));
+  fill(ads, db.from("products").select(COLS + ",status").eq("user_id", me.id).order("created_at", { ascending: false }).limit(50), myAdCard, "Ainda não publicaste anúncios.");
+  fill(reqs, db.from("requests").select("id,title,budget_mzn,category,status,created_at").eq("buyer_id", me.id).order("created_at", { ascending: false }).limit(50), myReqCard, "Ainda não fizeste pedidos.");
+}
+
 /* ---------- navegação ---------- */
 const route = { fav: null };
 
 function go() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const view = parts[0];
+
+  if ((view === "anunciar" || view === "pedir") && !me) {
+    backTo = "#/" + view;
+    toast("Entra ou cria conta para publicar.");
+    location.hash = "#/entrar";
+    return;
+  }
 
   if (activeList) {
     activeList.stop();
@@ -1524,11 +1771,15 @@ function go() {
 
   $("viewHome").hidden = !!view;
   $("viewPub").hidden = view !== "anunciar";
-  $("viewPage").hidden = !["produto", "vendedor", "favoritos", "pedidos", "pedir"].includes(view);
+  $("viewPage").hidden = !["produto", "vendedor", "favoritos", "pedidos", "pedir", "entrar", "registo", "perfil", "recuperar", "nova-senha"].includes(view);
 
   if (view === "anunciar") {
     $("done").hidden = true;
     $("formArea").hidden = false;
+    if (profile) {
+      if (!$("seller").value) $("seller").value = profile.name || "";
+      if (!$("whatsapp").value) $("whatsapp").value = profile.whatsapp || "";
+    }
   } else if (view === "produto" && parts[1]) {
     showProduct(parts[1]);
   } else if (view === "vendedor" && parts[1]) {
@@ -1539,6 +1790,16 @@ function go() {
     showRequests();
   } else if (view === "pedir") {
     showRequestForm();
+  } else if (view === "entrar") {
+    showAuth("in");
+  } else if (view === "registo") {
+    showAuth("up");
+  } else if (view === "perfil") {
+    showProfile();
+  } else if (view === "recuperar") {
+    showRecover();
+  } else if (view === "nova-senha") {
+    showNewPass();
   } else if (view) {
     location.hash = "";
     return;
@@ -1551,7 +1812,7 @@ function go() {
 
 window.addEventListener("hashchange", go);
 
-probe().then(() => {
+Promise.all([probe(), loadMe()]).then(() => {
   initPicker();
   drawChips();
   refresh();
