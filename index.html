@@ -1453,7 +1453,8 @@ $("pform").addEventListener("submit", async ev => {
       ...(urls.length > 1 ? { images: urls } : {}),
       seller_name: $("seller").value.trim(),
       whatsapp: $("whatsapp").value.trim(),
-      status: "pending"
+      status: "pending",
+      user_id: user.id
     });
 
     if (ins.error) throw ins.error;
