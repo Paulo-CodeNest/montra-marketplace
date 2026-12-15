@@ -100,7 +100,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px}
 .pd{display:grid;gap:20px;grid-template-columns:1fr}
 @media(min-width:800px){.pd{grid-template-columns:1.1fr 1fr;align-items:start}}
-.pd img{width:100%;max-height:70vh;object-fit:cover;border-radius:12px;background:#e6ebe7;display:block}
+.pd img.main{width:100%;max-height:70vh;object-fit:cover;border-radius:12px;background:#e6ebe7;display:block}
+.gal{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.gal button{flex:none;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#e6ebe7;cursor:pointer}
+.gal button[aria-current="true"]{border-color:var(--green)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.badge.n{left:auto;right:8px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:480px){.thumbs{grid-template-columns:repeat(4,1fr)}}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e6ebe7;border:1.5px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.sk{animation:pulse 1.3s ease-in-out infinite}
+.th .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(20,32,26,.78);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.th .cov,.th .mk{position:absolute;left:4px;bottom:4px;background:#fff;color:var(--green);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:0}
+.th .mk{color:var(--muted);cursor:pointer}
 .pd .price{font-size:34px;margin:0}
 .pd h1{font-family:var(--display);font-size:24px;line-height:1.2;margin:4px 0 12px}
 .pd dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:0 0 14px}
@@ -211,21 +224,15 @@ footer a{color:var(--green);font-weight:600}
       <div id="inapp" class="fmsg" hidden>Estás a usar um navegador dentro de outra aplicação. Escolher fotografias pode não funcionar aqui. Abre este endereço no Chrome.</div>
       <div id="ferr" class="fmsg" role="alert" hidden></div>
       <div class="field">
-        <span class="lbl" id="photoLbl">Fotografia</span>
+        <span class="lbl" id="photoLbl">Fotografias <span class="hint" id="pcount" style="display:inline"></span></span>
+        <div class="thumbs" id="thumbs" hidden></div>
         <div id="chooser">
-          <input class="vh" id="photo" type="file" accept="image/*" aria-labelledby="photoLbl">
-          <label class="drop" id="drop" for="photoFiles"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong>Escolher fotografia</strong><span>Abre os Ficheiros: Imagens, Transferências... JPG, PNG ou WEBP</span></label>
-          <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment">
+          <label class="drop" id="drop" for="photoGallery"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><strong id="dropTxt">Escolher fotografia</strong><span id="dropSub">Abre a galeria ou os Ficheiros. JPG, PNG ou WEBP</span></label>
           <label class="link" id="camBtn" for="photoCam" style="margin-top:8px">Tirar fotografia agora</label>
-          <input class="vh" id="photoFiles" type="file" accept="image/*">
-          <label class="link" id="filesBtn" for="photo" style="margin-top:8px">Galeria (pode falhar em alguns telemóveis)</label>
         </div>
-        <div class="picked" id="picked" hidden>
-          <img id="pimg" alt="Pré-visualização da fotografia escolhida">
-          <div class="info"><div class="fn" id="pname"></div><div class="sz" id="psize"></div>
-            <div class="pa"><label class="link" for="photoFiles">Trocar</label><button class="link danger" type="button" id="premove">Remover</button></div></div>
-        </div>
-        <div class="hint" id="photoHint" role="status" aria-live="polite">A imagem é reduzida automaticamente antes do envio.</div>
+        <input class="vh" id="photoGallery" type="file" accept="image/*" aria-labelledby="photoLbl">
+        <input class="vh" id="photoCam" type="file" accept="image/*" capture="environment" aria-label="Tirar fotografia">
+        <div class="hint" id="photoHint" role="status" aria-live="polite">As imagens são reduzidas automaticamente antes do envio.</div>
       </div>
       <div class="field"><label for="name">Nome do produto</label><input id="name" maxlength="100" autocomplete="off" placeholder="Ex.: Televisor Samsung 43 polegadas"></div>
       <div class="row">
@@ -262,9 +269,19 @@ const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
 const CATEGORIES = ["Eletrónica","Moda","Casa","Veículos","Imóveis","Serviços","Outros"];
 const MONTRA_WA = "258835589644";
-const PAGE = 24, MAX_ORIGINAL = 30 * 1048576, MAX_SIDE = 1100, OK_EXT = ["jpg","jpeg","png","webp"];
-const OK_TYPES = ["image/jpeg","image/png","image/webp"];
-const COLS = "id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
+const PAGE = 24, MAX_ORIGINAL = 30 * 1048576, MAX_SIDE = 1200, MAX_PHOTOS = 5;
+const COLS_BASE = "id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
+let COLS = COLS_BASE, MULTI = false;
+
+// Verifica se a coluna "images" existe. Se não existir, o site continua a funcionar com 1 fotografia.
+async function probe() {
+  if (!db) return;
+  try {
+    const r = await db.from("products").select("id,images").limit(1);
+    if (!r.error) { COLS = COLS_BASE + ",images"; MULTI = true; }
+    else console.warn("Várias fotografias desativadas (coluna images em falta):", r.error.message);
+  } catch (e) { console.warn(e); }
+}
 const RCOLS = "id,title,description,category,budget_mzn,buyer_name,whatsapp,created_at";
 const SUSPECT = /(pagar sinal|sinal primeiro|pagamento adiantado|pagamento antecipado|pagar antes|pague antes|transferencia primeiro|deposito primeiro|enviar dinheiro)/;
 
@@ -453,7 +470,8 @@ function card(p) {
         d.cond && h("span", {
           class: "badge" + (d.cond === "Usado" ? " used" : ""),
           text: d.cond
-        })
+        }),
+        p.images && p.images.length > 1 && h("span", { class: "badge n", text: "▣ " + p.images.length })
       ),
       h("div", { class: "price", text: money(p.price_mzn) }),
       h("div", { class: "name", text: p.name }),
@@ -770,16 +788,30 @@ async function showProduct(id) {
   const reportUrl = "https://wa.me/" + MONTRA_WA + "?text=" +
     encodeURIComponent("Quero denunciar o anúncio «" + p.name + "»: " + url);
 
-  const img = h("img", { src: safeUrl(p.image_url), alt: p.name });
+  const pics = ((p.images && p.images.length) ? p.images : [p.image_url]).map(safeUrl).filter(Boolean);
+  const img = h("img", { class: "main", src: pics[0] || "", alt: p.name });
+  img.addEventListener("error", () => { img.style.visibility = "hidden"; });
+  const media = h("div", {}, img);
 
-  img.addEventListener("error", () => {
-    img.style.visibility = "hidden";
-  }, { once: true });
+  if (pics.length > 1) {
+    const gal = h("div", { class: "gal", role: "group", "aria-label": "Fotografias do produto" });
+    pics.forEach((u, i) => {
+      const b = h("button", { type: "button", "aria-label": "Ver fotografia " + (i + 1), "aria-current": String(i === 0) },
+        h("img", { src: u, alt: "", loading: "lazy" }));
+      b.addEventListener("click", () => {
+        img.style.visibility = "";
+        img.src = u;
+        gal.querySelectorAll("button").forEach(x => x.setAttribute("aria-current", String(x === b)));
+      });
+      gal.append(b);
+    });
+    media.append(gal);
+  }
 
   page.replaceChildren(
     backLink(),
     h("div", { class: "pd" },
-      img,
+      media,
       h("div", {},
         h("div", { class: "price", text: money(p.price_mzn) }),
         h("h1", { text: p.name }),
@@ -1064,70 +1096,62 @@ function showRequestForm() {
   page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
 }
 
-/* ---------- fotografia ---------- */
-let busy = false, photo = null, picking = 0;
+/* ---------- fotografias (várias) ---------- */
+let photos = [], pending = 0, queue = Promise.resolve(), uid = 0;
+const maxPhotos = () => MULTI ? MAX_PHOTOS : 1;
 
 const photoHint = (t, err) => {
   const el = $("photoHint");
   el.textContent = t;
   el.style.color = err ? "var(--err)" : "";
+  el.style.fontWeight = err ? "600" : "";
 };
 
 const extOf = n => (String(n).split(".").pop() || "").toLowerCase();
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
 function decodeViaTag(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      res(img);
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      rej(new Error("decode"));
-    };
-
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
     img.src = url;
   });
 }
 
-const decodeImage = file =>
-  "createImageBitmap" in window
-    ? createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => decodeViaTag(file))
-    : decodeViaTag(file);
-
-async function prepare(file) {
-  const type = (file.type || "").toLowerCase();
-  const ext = extOf(file.name);
-
-  const validType = OK_TYPES.includes(type);
-  const validExt = OK_EXT.includes(ext);
-
-  if (!validType && !validExt) {
-    if (/heic|heif|avif/.test(type) || /^(heic|heif|avif)$/.test(ext)) {
-      throw new Error("Este formato não é suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+async function decodeImage(file) {
+  try { return await decodeViaTag(file); }
+  catch (e) {
+    if ("createImageBitmap" in window) {
+      try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch {}
+      try { return await createImageBitmap(file); } catch {}
     }
-
-    throw new Error("Formato não suportado. Escolhe uma fotografia JPG, PNG ou WEBP.");
+    throw e;
   }
+}
 
-  if (!file.size) {
-    throw new Error("O ficheiro está vazio ou não pôde ser lido. Escolhe outra fotografia.");
-  }
+// Não recusamos pelo tipo/extensão: fotos da galeria do Android vêm muitas vezes sem nenhum dos dois.
+async function prepare(file) {
+  const label = file.name ? "«" + file.name + "»" : "A fotografia";
+  const kind = (file.type || "") + " " + extOf(file.name);
 
   if (file.size > MAX_ORIGINAL) {
-    throw new Error("A fotografia tem " + mb(file.size) + ". O limite é 30 MB.");
+    throw new Error(label + " tem " + mb(file.size) + ". O limite é 30 MB.");
   }
 
   let src;
+  try { src = await decodeImage(file); }
+  catch {
+    await wait(700); // fotos da nuvem (Google Fotos) podem ainda estar a ser descarregadas
+    try { src = await decodeImage(file); } catch {}
+  }
 
-  try {
-    src = await decodeImage(file);
-  } catch {
-    throw new Error("Não foi possível abrir esta imagem. Tenta outra fotografia JPG, PNG ou WEBP.");
+  if (!src) {
+    if (/hei[cf]|avif/i.test(kind)) {
+      throw new Error(label + " está em formato HEIC/AVIF, que este navegador não abre. Escolhe outra ou usa «Tirar fotografia agora».");
+    }
+    throw new Error("Não foi possível abrir " + label + ". Tenta outra fotografia (JPG, PNG ou WEBP).");
   }
 
   const w = src.width || src.naturalWidth;
@@ -1142,108 +1166,102 @@ async function prepare(file) {
   g.fillStyle = "#fff";
   g.fillRect(0, 0, c.width, c.height);
   g.drawImage(src, 0, 0, c.width, c.height);
-
   if (src.close) src.close();
 
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
   c.width = c.height = 0;
 
-  if (!blob) {
-    throw new Error("Não foi possível preparar a imagem. Tenta outra fotografia.");
-  }
-
+  if (!blob) throw new Error("Não foi possível preparar " + label + ". Tenta outra fotografia.");
   return blob;
 }
 
-function clearPhoto() {
-  if (photo) URL.revokeObjectURL(photo.url);
-  photo = null;
-  picking++;
-  $("picked").hidden = true;
-  $("chooser").hidden = false;
-  $("pimg").removeAttribute("src");
+function drawThumbs() {
+  const box = $("thumbs");
+  box.replaceChildren(
+    ...photos.map((p, i) => h("div", { class: "th" },
+      h("img", { src: p.url, alt: "Fotografia " + (i + 1) }),
+      i === 0
+        ? h("span", { class: "cov", text: "Capa" })
+        : h("button", { class: "mk", type: "button", text: "Capa", "aria-label": "Tornar a fotografia " + (i + 1) + " a capa",
+            onclick: () => { photos.unshift(photos.splice(i, 1)[0]); drawThumbs(); } }),
+      h("button", { class: "x", type: "button", "aria-label": "Remover fotografia " + (i + 1),
+        onclick: () => { URL.revokeObjectURL(p.url); photos = photos.filter(x => x !== p); drawThumbs(); photoHint("Fotografia removida.", false); } }, "×")
+    )),
+    ...Array.from({ length: pending }, () => h("div", { class: "th sk", "aria-hidden": "true" }))
+  );
+  box.hidden = !photos.length && !pending;
+  $("chooser").hidden = photos.length + pending >= maxPhotos();
+  $("pcount").textContent = maxPhotos() > 1 ? "(" + photos.length + " de " + maxPhotos() + ")" : "";
 }
 
-const pickedInput = () =>
-  [$("photo"), $("photoCam"), $("photoFiles")].find(i => i.files && i.files[0]);
+function clearPhotos() {
+  photos.forEach(p => URL.revokeObjectURL(p.url));
+  photos = [];
+  drawThumbs();
+}
 
-async function onPick() {
-  const input = pickedInput();
-  const file = input && input.files[0];
+const recent = new Map();
+const fresh = f => {
+  const k = f.name + "|" + f.size + "|" + f.lastModified, t = Date.now();
+  if (recent.get(k) > t - 2500) return false;
+  recent.set(k, t);
+  return true;
+};
 
-  if (!file || busy) return;
+function addFiles(list, input) {
+  const files = Array.from(list || []).filter(fresh);
+  if (!files.length) return;
 
-  busy = true;
+  try { sessionStorage.removeItem("montra-picking"); } catch {}
 
-  try {
-    sessionStorage.removeItem("montra-picking");
-  } catch {}
-
-  const token = ++picking;
-  photoHint("A preparar fotografia...", false);
-
-  try {
-    const blob = await prepare(file);
-
-    if (token !== picking) return;
-
-    if (photo) URL.revokeObjectURL(photo.url);
-
-    photo = {
-      blob,
-      name: file.name || "fotografia.jpg",
-      size: blob.size,
-      url: URL.createObjectURL(blob)
-    };
-
-    $("pimg").src = photo.url;
-    $("pname").textContent = photo.name;
-    $("psize").textContent = mb(photo.size) + " depois de reduzida";
-    $("picked").hidden = false;
-    $("chooser").hidden = true;
-
-    photoHint("Fotografia pronta.", false);
-  } catch (err) {
-    if (token === picking) {
-      console.warn("Fotografia:", err);
-      photoHint(err.message, true);
-    }
-  } finally {
-    input.value = "";
-    busy = false;
+  const room = maxPhotos() - photos.length - pending;
+  if (room <= 0) {
+    photoHint("Já tens o máximo de " + maxPhotos() + (maxPhotos() === 1 ? " fotografia." : " fotografias."), true);
+    return;
   }
+
+  const take = files.slice(0, room), skipped = files.length - take.length;
+  pending += take.length;
+  drawThumbs();
+  photoHint(take.length === 1 ? "A preparar fotografia..." : "A preparar " + take.length + " fotografias...", false);
+
+  queue = queue.then(async () => {
+    const errors = [];
+    for (const f of take) {
+      try {
+        const blob = await prepare(f);
+        photos.push({ id: ++uid, blob, name: f.name || "fotografia.jpg", url: URL.createObjectURL(blob) });
+      } catch (err) {
+        console.warn("Fotografia:", err);
+        errors.push(err.message);
+      } finally {
+        pending--;
+        drawThumbs();
+      }
+    }
+    try { if (input) input.value = ""; } catch {}
+    if (errors.length) photoHint(errors[0] + (errors.length > 1 ? " (+" + (errors.length - 1) + " com erro)" : ""), true);
+    else photoHint(photos.length + (photos.length === 1 ? " fotografia pronta." : " fotografias prontas.") +
+      (skipped ? " Só cabem " + maxPhotos() + " no anúncio." : ""), false);
+  });
 }
 
-["photo", "photoCam", "photoFiles"].forEach(id => {
-  $(id).addEventListener("change", onPick);
-  $(id).addEventListener("input", onPick);
+["photoGallery", "photoCam"].forEach(id => {
+  ["change", "input"].forEach(ev => $(id).addEventListener(ev, e => addFiles(e.target.files, e.target)));
 });
 
-const recheck = () =>
-  [300, 1200, 3000].forEach(t => setTimeout(() => {
-    if (pickedInput()) onPick();
-  }, t));
-
-window.addEventListener("focus", recheck);
-window.addEventListener("pageshow", recheck);
-
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) recheck();
-});
-
-["drop", "camBtn", "filesBtn"].forEach(id => {
+["drop", "camBtn"].forEach(id => {
   $(id).addEventListener("click", () => {
-    try {
-      sessionStorage.setItem("montra-picking", "1");
-    } catch {}
+    try { sessionStorage.setItem("montra-picking", "1"); } catch {}
   });
 });
 
-$("premove").addEventListener("click", () => {
-  clearPhoto();
-  photoHint("Fotografia removida. Escolhe outra.", false);
-  $("photo").focus();
-});
+function initPicker() {
+  $("photoGallery").multiple = MULTI;
+  $("dropTxt").textContent = MULTI ? "Escolher fotografias" : "Escolher fotografia";
+  $("dropSub").textContent = MULTI ? "Até " + MAX_PHOTOS + " fotografias. Abre a galeria ou os Ficheiros." : "Abre a galeria ou os Ficheiros. JPG, PNG ou WEBP";
+  drawThumbs();
+}
 
 /* ---------- rascunho ---------- */
 const FIELDS = ["name", "price", "category", "cond", "description", "seller", "whatsapp"];
@@ -1295,7 +1313,8 @@ function showErrors(list) {
 function validate() {
   const e = [];
 
-  if (!photo) e.push("Escolhe uma fotografia do produto.");
+  if (pending) e.push("Aguarda: as fotografias ainda estão a ser preparadas.");
+  else if (!photos.length) e.push("Escolhe pelo menos uma fotografia do produto.");
   if ($("name").value.trim().length < 3) e.push("Indica o nome do produto (mínimo 3 letras).");
 
   const price = Number($("price").value);
@@ -1384,37 +1403,37 @@ $("pform").addEventListener("submit", async ev => {
   btn.disabled = true;
   btn.textContent = "A iniciar envio...";
 
-  let path = null;
+  let paths = [];
   let stage = "sessao";
 
   try {
     // 1. Obter ou criar automaticamente a sessão anónima.
     const user = await ensureUser();
 
-    // 2. Carregar a fotografia.
+    // 2. Carregar as fotografias, uma de cada vez.
     stage = "foto";
-    btn.textContent = "A enviar fotografia...";
-
-    const id = crypto.randomUUID
+    const base = crypto.randomUUID
       ? crypto.randomUUID()
       : Date.now() + "-" + Math.random().toString(36).slice(2);
+    const urls = [];
 
-    path = user.id + "/" + id + ".jpg";
+    for (let i = 0; i < photos.length; i++) {
+      btn.textContent = photos.length > 1
+        ? "A enviar fotografia " + (i + 1) + " de " + photos.length + "..."
+        : "A enviar fotografia...";
 
-    const up = await db.storage
-      .from(BUCKET)
-      .upload(path, photo.blob, {
+      const path = user.id + "/" + base + "-" + (i + 1) + ".jpg";
+      const up = await db.storage.from(BUCKET).upload(path, photos[i].blob, {
         contentType: "image/jpeg",
         upsert: false
       });
 
-    if (up.error) throw up.error;
+      if (up.error) throw up.error;
+      paths.push(path);
 
-    // 3. Obter e validar o endereço público da fotografia.
-    const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
-
-    if (!pub?.publicUrl) {
-      throw new Error("Não foi possível obter o endereço da fotografia.");
+      const { data: pub } = db.storage.from(BUCKET).getPublicUrl(path);
+      if (!pub?.publicUrl) throw new Error("Não foi possível obter o endereço da fotografia.");
+      urls.push(pub.publicUrl);
     }
 
     // 4. Guardar o anúncio como pendente.
@@ -1430,7 +1449,8 @@ $("pform").addEventListener("submit", async ev => {
       description: desc,
       price_mzn: Number($("price").value),
       category: $("category").value,
-      image_url: pub.publicUrl,
+      image_url: urls[0],
+      ...(urls.length > 1 ? { images: urls } : {}),
       seller_name: $("seller").value.trim(),
       whatsapp: $("whatsapp").value.trim(),
       status: "pending"
@@ -1443,7 +1463,7 @@ $("pform").addEventListener("submit", async ev => {
 
     // Limpar formulário e rascunho.
     $("pform").reset();
-    clearPhoto();
+    clearPhotos();
 
     try {
       sessionStorage.removeItem("montra-draft");
@@ -1460,9 +1480,9 @@ $("pform").addEventListener("submit", async ev => {
     console.error("Erro ao publicar (" + stage + "):", err);
 
     // Se o anúncio não foi guardado, remover a fotografia carregada.
-    if (path && db) {
+    if (paths.length && db) {
       try {
-        await db.storage.from(BUCKET).remove([path]);
+        await db.storage.from(BUCKET).remove(paths);
       } catch (cleanupError) {
         console.warn("Não foi possível remover a fotografia temporária:", cleanupError);
       }
@@ -1526,9 +1546,12 @@ function go() {
 
 window.addEventListener("hashchange", go);
 
-drawChips();
-refresh();
-go();
+probe().then(() => {
+  initPicker();
+  drawChips();
+  refresh();
+  go();
+});
 
 (function () {
   if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) {
