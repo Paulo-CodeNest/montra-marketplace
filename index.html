@@ -1246,8 +1246,45 @@ function addFiles(list, input) {
   });
 }
 
+// Alguns navegadores Android/WebView regressam da galeria sem disparar
+// consistentemente os eventos "input"/"change". O foco/visibilidade funciona
+// como segunda via, sem processar novamente ficheiros já recebidos.
+let pickerOpenedAt = 0;
+let pickerFallbackTimer = null;
+
+function receivePickerFiles(input) {
+  if (!input || !input.files || !input.files.length) return;
+  addFiles(input.files, input);
+}
+
 ["photoGallery", "photoCam"].forEach(id => {
-  ["change", "input"].forEach(ev => $(id).addEventListener(ev, e => addFiles(e.target.files, e.target)));
+  const input = $(id);
+
+  input.addEventListener("click", () => {
+    pickerOpenedAt = Date.now();
+    try { sessionStorage.setItem("montra-picking", "1"); } catch {}
+  });
+
+  ["change", "input"].forEach(ev => {
+    input.addEventListener(ev, e => {
+      pickerOpenedAt = 0;
+      receivePickerFiles(e.target);
+    });
+  });
+});
+
+function recoverPickerSelection() {
+  if (!pickerOpenedAt || Date.now() - pickerOpenedAt > 120000) return;
+  clearTimeout(pickerFallbackTimer);
+  pickerFallbackTimer = setTimeout(() => {
+    ["photoGallery", "photoCam"].forEach(id => receivePickerFiles($(id)));
+    pickerOpenedAt = 0;
+  }, 450);
+}
+
+window.addEventListener("focus", recoverPickerSelection);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) recoverPickerSelection();
 });
 
 ["drop", "camBtn"].forEach(id => {
