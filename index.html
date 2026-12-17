@@ -2074,4 +2074,391 @@ function showRecover() {
   );
   const form = h("form", { novalidate: true },
     h("h1", { text: "Recuperar palavra-passe" }),
-    h("p", { class: "lead", text: "Contas antigas: indica o email para receber uma ligação. Contas novas: usa o nome de utilizado
+    h("p", { class: "lead", text: "Contas antigas: indica o email para receber uma ligação. Contas novas: usa o nome de utilizador, o código de recuperação e uma nova palavra-passe." }),
+    err,
+    h("div", { class: "field" }, h("label", { for: "rc-identifier", text: "Email ou nome de utilizador" }), identifier),
+    extra,
+    h("button", { class: "btn full", type: "submit", text: "Continuar" })
+  );
+
+  identifier.addEventListener("input", () => {
+    const isEmail = identifier.value.trim().includes("@");
+    extra.hidden = isEmail || !identifier.value.trim();
+  });
+
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const value = identifier.value.trim();
+    if (!value) return setMsg(err, "Indica o teu email ou nome de utilizador.");
+    if (!db) return setMsg(err, "Não foi possível ligar ao servidor.");
+    setMsg(err, "");
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true; submit.textContent = "A processar...";
+    try {
+      if (value.includes("@")) {
+        if (!validEmail(value)) throw new Error("Indica um email válido.");
+        const { error } = await db.auth.resetPasswordForEmail(value, {
+          redirectTo: "https://montra-marketplace.vercel.app/"
+        });
+        if (error) throw error;
+        form.replaceChildren(h("div", { class: "done" },
+          h("h2", { text: "Verifica o teu email" }),
+          h("p", { text: "Se existir uma conta com " + value + ", enviámos uma ligação para criares uma nova palavra-passe." })));
+      } else {
+        const username = value.toLowerCase();
+        const code = form.querySelector("#rc-code").value.trim().toUpperCase();
+        const password = form.querySelector("#rc-password").value;
+        if (!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error("Indica um nome de utilizador válido.");
+        if (!code) throw new Error("Indica o teu código de recuperação.");
+        if (password.length < 8) throw new Error("A nova palavra-passe precisa de pelo menos 8 caracteres.");
+        const data = await usernameAuth({ action: "recover", username, recovery_code: code, password });
+        if (data.session) await applyAuthSession(data.session);
+        await loadMe();
+        if (data.recovery_code) {
+          showRecoveryCode(data.recovery_code, "Palavra-passe atualizada", "Guarda o teu novo código de recuperação. O código anterior já não pode ser utilizado.");
+        } else {
+          form.replaceChildren(h("div", { class: "done" },
+            h("h2", { text: "Palavra-passe atualizada" }),
+            h("p", { text: data.message || "Entra com a tua nova palavra-passe." }),
+            h("a", { class: "btn", href: "#/entrar", text: "Entrar" })));
+        }
+      }
+    } catch (e) {
+      setMsg(err, authErr(e));
+      submit.disabled = false; submit.textContent = "Continuar";
+    }
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
+}
+
+function showNewPass() {
+  const err = msgBox();
+  const form = h("form", { novalidate: true },
+    h("h1", { text: "Nova palavra-passe" }), err,
+    fld("np-pw", "Nova palavra-passe", { type: "password", autocomplete: "new-password" }),
+    h("button", { class: "btn full", type: "submit", text: "Guardar" }));
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = form.querySelector("#np-pw").value;
+    if (pw.length < 6) return setMsg(err, "A palavra-passe precisa de pelo menos 6 caracteres.");
+    const { error } = await db.auth.updateUser({ password: pw });
+    if (error) return setMsg(err, authErr(error));
+    await loadMe(); toast("Palavra-passe atualizada."); location.hash = "#/perfil";
+  });
+  page.replaceChildren(backLink(), h("div", { class: "pub" }, form));
+}
+
+async function logout() {
+  await db.auth.signOut();
+  await loadMe();
+  toast("Sessão terminada.");
+  location.hash = "";
+}
+
+const pathsOf = p => ((p.images && p.images.length) ? p.images : [p.image_url]).map(u => {
+  const i = String(u || "").indexOf("/" + BUCKET + "/");
+  return i >= 0 ? decodeURIComponent(u.slice(i + BUCKET.length + 2).split("?")[0]) : null;
+}).filter(Boolean);
+
+async function delMine(table, row, el, files) {
+  if (!confirm("Apagar «" + (row.name || row.title) + "»? Esta ação não pode ser desfeita.")) return;
+  const { data, error } = await db.from(table).delete().eq("id", row.id).select("id");
+  if (error || !data || !data.length) { toast("Não foi possível apagar."); return; }
+  if (files && files.length) db.storage.from(BUCKET).remove(files).catch(() => {});
+  el.remove(); toast("Apagado.");
+}
+
+const delBtn = fn => h("button", { class: "btn ghost sm", type: "button", text: "Apagar", style: "color:var(--err);border-color:var(--err)", onclick: fn });
+
+function myAdCard(p) {
+  const ok = p.status === "approved";
+  const el = h("article", { class: "card" },
+    h("div", { class: "thumbbox" }, thumb(p, "thumb"), h("span", { class: "badge" + (ok ? "" : " used"), text: ok ? "Publicado" : "Em revisão" })),
+    h("div", { class: "price", text: money(p.price_mzn) }),
+    h("div", { class: "name", text: p.name }),
+    h("div", { class: "acts", style: "padding:0 12px 12px;margin:0" },
+      ok && h("a", { class: "btn ghost sm", href: "#/produto/" + encodeURIComponent(p.id), text: "Ver" }),
+      delBtn(() => delMine("products", p, el, pathsOf(p)))));
+  return el;
+}
+
+function myReqCard(r) {
+  const ok = r.status === "approved";
+  const el = h("article", { class: "card rq" },
+    h("div", { class: "price", text: r.budget_mzn ? "Até " + money(r.budget_mzn) : "Sem orçamento" }),
+    h("div", { class: "name", text: "Procuro: " + r.title }),
+    h("div", { class: "meta", text: r.category + " · " + (ok ? "Publicado" : "Em revisão") }),
+    h("div", { class: "acts", style: "padding:8px 12px;margin:0" }, delBtn(() => delMine("requests", r, el))));
+  return el;
+}
+
+function fill(grid, query, render, emptyText) {
+  grid.replaceChildren(h("div", { class: "skel", "aria-hidden": "true" }));
+  query.then(r => {
+    grid.replaceChildren(...(r.error
+      ? [h("div", { class: "state" }, h("p", { text: "Não foi possível carregar." }))]
+      : r.data.length ? r.data.map(render) : [h("div", { class: "state" }, h("p", { text: emptyText }))]));
+  });
+}
+
+function showProfile() {
+  if (!me) { backTo = "#/perfil"; location.hash = "#/entrar"; return; }
+
+  const head = h("section", { class: "profile-hero" });
+  const ads = h("div", { class: "grid" });
+  const reqs = h("div", { class: "grid" });
+
+  const sec = (title, cta, grid) => h("section", { class: "profile-section" },
+    h("div", { class: "listhead" }, h("h2", { text: title }), cta),
+    grid
+  );
+
+  const adsSec = sec(
+    "Os meus anúncios",
+    h("a", { class: "btn sm", href: "#anunciar", text: "＋ Publicar" }),
+    ads
+  );
+
+  const reqSec = sec(
+    "Os meus pedidos",
+    h("a", { class: "btn sm", href: "#/pedir", text: "＋ Pedir produto" }),
+    reqs
+  );
+
+  function initials(name) {
+    const parts = String(name || "Montra").trim().split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
+  }
+
+  function paintHead() {
+    const displayName = profile.name || "O meu perfil";
+    const roleName = WHO[profile.role] || "Comprador";
+    const handle = profile.username ? "@" + profile.username : (me.email || "Conta Montra");
+    const whatsapp = profile.whatsapp || "Ainda não indicado";
+
+    const identity = h("div", { class: "profile-top" },
+      h("div", { class: "profile-avatar", "aria-hidden": "true", text: initials(displayName) }),
+      h("div", { class: "profile-identity" },
+        h("h1", { text: displayName }),
+        h("div", { class: "profile-tags" },
+          h("span", { class: "profile-tag role", text: roleName }),
+          profile.username && h("span", { class: "profile-tag", text: "Conta Montra" })
+        ),
+        h("div", { class: "profile-handle", text: handle })
+      )
+    );
+
+    const details = h("div", { class: "profile-details" },
+      h("div", { class: "profile-detail" },
+        h("small", { text: "WhatsApp" }),
+        h("strong", { text: whatsapp })
+      ),
+      h("div", { class: "profile-detail" },
+        h("small", { text: "Tipo de conta" }),
+        h("strong", { text: roleName })
+      )
+    );
+
+    const actions = h("div", { class: "profile-actions" },
+      h("button", {
+        class: "btn",
+        type: "button",
+        onclick: paintEdit
+      }, icon("user"), "Editar perfil"),
+      h("button", {
+        class: "btn ghost logout",
+        type: "button",
+        onclick: logout
+      }, "Terminar sessão")
+    );
+
+    head.replaceChildren(identity, details, actions);
+  }
+
+  function paintEdit() {
+    const err = msgBox();
+    const form = h("form", { class: "profile-edit-card", novalidate: true },
+      h("h2", { class: "profile-edit-title", text: "Editar perfil" }),
+      h("p", { class: "profile-edit-sub", text: "Mantém os teus dados atualizados para facilitar a utilização da Montra." }),
+      err,
+      fld("pf-name", "Nome", { maxlength: "80", value: profile.name || "" }),
+      fld("pf-wa", "WhatsApp (opcional)", {
+        type: "tel",
+        inputmode: "tel",
+        maxlength: "20",
+        value: profile.whatsapp || "",
+        placeholder: "84 123 4567"
+      }),
+      h("div", { class: "field" },
+        h("label", { for: "pf-role", text: "Como utilizas a Montra?" }),
+        h("select", { id: "pf-role" }, ROLES())
+      ),
+      h("div", { class: "acts" },
+        h("button", { class: "btn", type: "submit" }, icon("check"), "Guardar alterações"),
+        h("button", { class: "btn ghost", type: "button", onclick: paintHead }, "Cancelar")
+      )
+    );
+
+    form.querySelector("#pf-role").value = profile.role || "buyer";
+
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+
+      const name = form.querySelector("#pf-name").value.trim();
+      const wa = form.querySelector("#pf-wa").value.trim();
+      const role = form.querySelector("#pf-role").value;
+      const saveBtn = form.querySelector('button[type="submit"]');
+
+      if (name.length < 2) return setMsg(err, "Indica um nome válido.");
+      if (wa && !waLink(wa, "x")) return setMsg(err, "Indica um WhatsApp válido. Exemplo: 84 123 4567.");
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "A guardar...";
+
+      const { error } = await db.from("profiles").upsert({
+        id: me.id,
+        name,
+        whatsapp: wa || null,
+        role,
+        username: profile.username || null
+      });
+
+      if (error) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Guardar alterações";
+        return setMsg(err, friendly(error));
+      }
+
+      profile = { ...profile, name, whatsapp: wa, role };
+      paintHead();
+      toast("Perfil atualizado com sucesso.");
+    });
+
+    head.replaceChildren(form);
+    form.querySelector("#pf-name").focus();
+  }
+
+  paintHead();
+  page.replaceChildren(
+    backLink(),
+    head,
+    ...(profile.role === "seller" ? [adsSec, reqSec] : [reqSec, adsSec])
+  );
+
+  fill(
+    ads,
+    db.from("products")
+      .select(COLS + ",status")
+      .eq("user_id", me.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    myAdCard,
+    "Ainda não publicaste anúncios."
+  );
+
+  fill(
+    reqs,
+    db.from("requests")
+      .select("id,title,budget_mzn,category,status,created_at")
+      .eq("buyer_id", me.id)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    myReqCard,
+    "Ainda não fizeste pedidos."
+  );
+}
+
+/* ---------- navegação ---------- */
+const route = { fav: null };
+
+function go() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  const view = parts[0];
+
+  if ((view === "anunciar" || view === "pedir") && !me) {
+    backTo = "#/" + view;
+    toast("Entra ou cria conta para publicar.");
+    location.hash = "#/entrar";
+    return;
+  }
+
+  if (activeList) {
+    activeList.stop();
+    activeList = null;
+  }
+
+  route.fav = null;
+  document.title = "Montra — Compra e venda na Beira";
+
+  $("viewHome").hidden = !!view;
+  $("viewPub").hidden = view !== "anunciar";
+  $("viewPage").hidden = !["produto", "vendedor", "favoritos", "pedidos", "pedir", "entrar", "registo", "perfil", "recuperar", "nova-senha"].includes(view);
+
+  if (view === "anunciar") {
+    $("done").hidden = true;
+    $("formArea").hidden = false;
+    if (profile) {
+      if (!$("seller").value) $("seller").value = profile.name || "";
+      if (!$("whatsapp").value) $("whatsapp").value = profile.whatsapp || "";
+    }
+  } else if (view === "produto" && parts[1]) {
+    showProduct(parts[1]);
+  } else if (view === "vendedor" && parts[1]) {
+    showSeller(parts[1]);
+  } else if (view === "favoritos") {
+    showFavs();
+  } else if (view === "pedidos") {
+    showRequests();
+  } else if (view === "pedir") {
+    showRequestForm();
+  } else if (view === "entrar") {
+    showAuth("in");
+  } else if (view === "registo") {
+    showAuth("up");
+  } else if (view === "perfil") {
+    showProfile();
+  } else if (view === "recuperar") {
+    showRecover();
+  } else if (view === "nova-senha") {
+    showNewPass();
+  } else if (view) {
+    location.hash = "";
+    return;
+  } else {
+    drawSeen();
+  }
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", go);
+
+Promise.all([probe(), loadMe()]).then(() => {
+  initPicker();
+  drawChips();
+  refresh();
+  go();
+});
+
+(function () {
+  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) {
+    $("inapp").hidden = false;
+  }
+
+  let r = false;
+
+  try {
+    r = !!sessionStorage.getItem("montra-picking");
+    sessionStorage.removeItem("montra-picking");
+  } catch {}
+
+  if (r) {
+    photoHint(
+      "A página recarregou quando escolheste a fotografia (falta de memória ou limitação do navegador). Os textos foram guardados. Fecha outras aplicações e tenta de novo, ou usa o Chrome.",
+      true
+    );
+  }
+})();
+</script>
+</body>
+</html>
