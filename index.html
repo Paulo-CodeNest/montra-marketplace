@@ -373,7 +373,7 @@ footer a{color:#fff}
 .settings-toggle strong,.settings-toggle small{display:block}
 .settings-toggle strong{font-size:14px}
 .settings-toggle small{font-size:12px;color:var(--muted);margin-top:2px}
-.settings-action{margin-top:10px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.settings-action{display:inline-flex;align-items:center;text-decoration:none;margin-top:10px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{min-height:44px;border:0;border-right:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
 .seg button:last-child{border-right:0}
@@ -609,10 +609,37 @@ Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fal
     <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
   </section>
   <section class="settings-section">
-    <h3>Descoberta</h3>
-    <p>A Montra pode destacar categorias com base nos produtos que visitas e guardas. Esta preferência fica apenas neste dispositivo.</p>
-    <label class="settings-toggle"><input type="checkbox" id="personalizeFeed" checked><span><strong>Recomendações personalizadas</strong><small>Usar os teus interesses para ordenar os anúncios.</small></span></label>
+    <h3>Minha conta</h3>
+    <p>Consulta os teus dados, anúncios e pedidos.</p>
+    <a class="settings-action settings-link" href="#/perfil">Abrir o meu perfil</a>
+  </section>
+  <section class="settings-section">
+    <h3>Notificações</h3>
+    <p>As notificações de mensagens e novidades ainda não estão disponíveis. Não ativamos opções que ainda não funcionam.</p>
+  </section>
+  <section class="settings-section">
+    <h3>Privacidade e segurança</h3>
+    <p>Os interesses de descoberta são guardados apenas neste dispositivo. Podes apagá-los quando quiseres.</p>
     <button type="button" class="settings-action" id="clearInterests">Limpar interesses guardados</button>
+  </section>
+  <section class="settings-section">
+    <h3>Experiência de descoberta</h3>
+    <p>A Montra pode destacar categorias com base nos produtos que visitas e guardas.</p>
+    <label class="settings-toggle"><input type="checkbox" id="personalizeFeed" checked><span><strong>Recomendações personalizadas</strong><small>Usar os teus interesses para ordenar os anúncios.</small></span></label>
+  </section>
+  <section class="settings-section">
+    <h3>Localização</h3>
+    <p>Área atual: <strong>Beira, Moçambique</strong>. A escolha de outras cidades ainda não está disponível.</p>
+  </section>
+  <section class="settings-section">
+    <h3>Ajuda e suporte</h3>
+    <p>Precisas de ajuda ou encontraste um problema? Fala connosco pelo WhatsApp.</p>
+    <a class="settings-action settings-link" href="https://wa.me/258835589644?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20a%20Montra." target="_blank" rel="noopener noreferrer">Contactar suporte</a>
+  </section>
+  <section class="settings-section">
+    <h3>Sobre a Montra</h3>
+    <p>Montra — compra e venda de produtos e serviços na Beira.</p>
+    <a class="settings-action settings-link" href="https://montra-marketplace.vercel.app/" target="_blank" rel="noopener noreferrer">Visitar site oficial</a>
   </section>
 </div>
 <script>
