@@ -359,6 +359,8 @@ footer a{color:#fff}
 
 /* Seletor de temas */
 .thmenu{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 66px);right:max(12px,env(safe-area-inset-right));width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 82px);overflow-y:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.settings-trigger{margin-left:2px;flex:none}
+.settings-trigger .ic{width:23px;height:23px}
 .settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .settings-head h2{font-family:var(--display);font-size:22px;margin:0}
 .settings-close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);font-size:25px;line-height:1;cursor:pointer}
@@ -507,16 +509,16 @@ footer{padding-top:28px}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <header class="top"><div class="wrap">
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
-    <a class="iconbtn" id="settingsLink" href="#configuracoes" aria-label="Abrir configurações" aria-expanded="false"><svg class="ic"><use href="#i-settings"/></svg></a>
     <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
+    <a class="iconbtn settings-trigger" id="settingsLink" href="#configuracoes" aria-label="Mais opções e configurações" aria-expanded="false"><svg class="ic"><use href="#i-more"/></svg></a>
   </nav>
 </div></header>
 <div class="subnav"><div class="wrap"><a href="#/pedidos">Pedidos</a><a href="#/favoritos">Favoritos</a></div></div>
