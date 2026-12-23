@@ -746,19 +746,44 @@ const store = {
 
 const isFav = id => store.get("fav").includes(String(id));
 
-function toggleFav(id) {
+// Preferências ficam apenas neste dispositivo e ajudam a ordenar anúncios relevantes.
+function recordInterest(category, weight = 1) {
+  if (!category) return;
+  try {
+    const key = "montra-interests";
+    const interests = JSON.parse(localStorage.getItem(key) || "{}");
+    interests[category] = Math.min(40, (Number(interests[category]) || 0) + weight);
+    const keep = Object.entries(interests)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, CATEGORIES.length);
+    localStorage.setItem(key, JSON.stringify(Object.fromEntries(keep)));
+  } catch {}
+}
+
+function getInterests() {
+  try {
+    const value = JSON.parse(localStorage.getItem("montra-interests") || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function toggleFav(id, category) {
   id = String(id);
   let f = store.get("fav");
   const was = f.includes(id);
   f = was ? f.filter(x => x !== id) : [id, ...f];
   store.set("fav", f);
+  if (!was) recordInterest(category, 3);
   toast(was ? "Removido dos favoritos" : "Guardado nos favoritos");
   return !was;
 }
 
-function pushSeen(id) {
+function pushSeen(id, category) {
   id = String(id);
   store.set("seen", [id, ...store.get("seen").filter(x => x !== id)].slice(0, 20));
+  recordInterest(category, 2);
 }
 
 async function share(title, url) {
@@ -782,7 +807,7 @@ async function share(title, url) {
 const pageUrl = hash => location.origin + location.pathname + hash;
 
 /* ---------- cartões e lista ---------- */
-function favBtn(id) {
+function favBtn(id, category) {
   const b = h("button", {
     class: "fav",
     type: "button",
@@ -793,7 +818,7 @@ function favBtn(id) {
   b.addEventListener("click", e => {
     e.preventDefault();
     e.stopPropagation();
-    b.setAttribute("aria-pressed", String(toggleFav(id)));
+    b.setAttribute("aria-pressed", String(toggleFav(id, category)));
     if (route.fav) route.fav();
   });
 
@@ -839,7 +864,7 @@ function card(p) {
       h("div", { class: "name", text: p.name }),
       h("div", { class: "meta", text: p.category + " · " + (p.seller_name || "") })
     ),
-    favBtn(p.id),
+    favBtn(p.id, p.category),
     wa && h("a", {
       class: "contact",
       href: wa,
@@ -952,13 +977,27 @@ function drawChips() {
   });
 }
 
+const SEARCH_ALIASES = {
+  "telemovel": ["telefone", "smartphone", "celular"],
+  "telefone": ["telemovel", "smartphone", "celular"],
+  "computador": ["pc", "portatil", "laptop"],
+  "portatil": ["computador", "pc", "laptop"],
+  "carro": ["automovel", "viatura"],
+  "automovel": ["carro", "viatura"],
+  "tenis": ["sapatilhas", "calcado"],
+  "televisao": ["tv", "televisor"],
+  "tv": ["televisao", "televisor"],
+  "frigorifico": ["geleira", "geladeira"],
+  "geleira": ["frigorifico", "geladeira"]
+};
+
 function homeFetcher() {
   const min = num($("pmin").value);
   const max = num($("pmax").value);
   const sort = $("sort").value;
-  const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\s+/g, " ");
+  const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\\s+/g, " ");
 
-  return (a, b) => {
+  return async (a, b) => {
     let r = db.from("products").select(COLS).eq("status", "approved");
 
     if (cat) r = r.eq("category", cat);
@@ -966,7 +1005,13 @@ function homeFetcher() {
     if (max != null) r = r.lte("price_mzn", max);
 
     if (q) {
-      r = r.or("name.ilike.%" + q + "%,description.ilike.%" + q + "%,seller_name.ilike.%" + q + "%");
+      const terms = new Set([q, ...q.split(/\\s+/).flatMap(word => SEARCH_ALIASES[fold(word)] || [])]);
+      const clauses = [...terms].slice(0, 12).flatMap(term => [
+        "name.ilike.%"+term+"%",
+        "description.ilike.%"+term+"%",
+        "seller_name.ilike.%"+term+"%"
+      ]);
+      r = r.or(clauses.join(","));
     }
 
     r = sort === "low"
@@ -975,7 +1020,19 @@ function homeFetcher() {
         ? r.order("price_mzn", { ascending: false })
         : r.order("created_at", { ascending: false });
 
-    return r.order("id").range(a, b);
+    const result = await r.order("id").range(a, b);
+
+    // Sem filtros, dá prioridade moderada às categorias que a pessoa costuma ver e guardar.
+    if (!result.error && !cat && min == null && max == null && !q && sort === "new" && result.data) {
+      const interests = getInterests();
+      result.data.sort((x, y) => {
+        const score = p => Number(interests[p.category] || 0);
+        return score(y) - score(x) ||
+          new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
+      });
+    }
+
+    return result;
   };
 }
 
@@ -1122,7 +1179,7 @@ async function showProduct(id) {
     return;
   }
 
-  pushSeen(p.id);
+  pushSeen(p.id, p.category);
   document.title = p.name + " — Montra";
 
   const wa = waLink(p.whatsapp, p.name);
@@ -1141,7 +1198,7 @@ async function showProduct(id) {
   };
 
   fav.addEventListener("click", () => {
-    toggleFav(p.id);
+    toggleFav(p.id, p.category);
     paintFav();
   });
 
