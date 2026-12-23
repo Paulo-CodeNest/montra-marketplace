@@ -751,7 +751,8 @@ function recordInterest(category, weight = 1) {
   if (!category) return;
   try {
     const key = "montra-interests";
-    const interests = JSON.parse(localStorage.getItem(key) || "{}");
+    const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+    const interests = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     interests[category] = Math.min(40, (Number(interests[category]) || 0) + weight);
     const keep = Object.entries(interests)
       .sort((a, b) => b[1] - a[1])
@@ -995,7 +996,7 @@ function homeFetcher() {
   const min = num($("pmin").value);
   const max = num($("pmax").value);
   const sort = $("sort").value;
-  const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\\s+/g, " ");
+  const q = query.trim().replace(/[,()%*\\_]/g, " ").replace(/\s+/g, " ");
 
   return async (a, b) => {
     let r = db.from("products").select(COLS).eq("status", "approved");
@@ -1005,7 +1006,7 @@ function homeFetcher() {
     if (max != null) r = r.lte("price_mzn", max);
 
     if (q) {
-      const terms = new Set([q, ...q.split(/\\s+/).flatMap(word => SEARCH_ALIASES[fold(word)] || [])]);
+      const terms = new Set([q, ...q.split(/\s+/).flatMap(word => SEARCH_ALIASES[fold(word)] || [])]);
       const clauses = [...terms].slice(0, 12).flatMap(term => [
         "name.ilike.%"+term+"%",
         "description.ilike.%"+term+"%",
