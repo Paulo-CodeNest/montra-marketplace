@@ -358,9 +358,20 @@ footer{background:var(--foot);color:rgba(255,255,255,.7);border-top:0}
 footer a{color:#fff}
 
 /* Seletor de temas */
-.thmenu{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 66px);right:max(12px,env(safe-area-inset-right));width:min(300px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
-.thmenu h2{font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 8px}
-.thmenu h2+.seg{margin-bottom:16px}
+.thmenu{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 66px);right:max(12px,env(safe-area-inset-right));width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 82px);overflow-y:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.settings-head h2{font-family:var(--display);font-size:22px;margin:0}
+.settings-close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);font-size:25px;line-height:1;cursor:pointer}
+.settings-section{padding:14px 0;border-top:1px solid var(--line)}
+.settings-section h3{font-size:15px;margin:0 0 3px}
+.settings-section p{font-size:13px;color:var(--muted);margin:0 0 12px}
+.settings-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.settings-toggle{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.settings-toggle input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.settings-toggle strong,.settings-toggle small{display:block}
+.settings-toggle strong{font-size:14px}
+.settings-toggle small{font-size:12px;color:var(--muted);margin-top:2px}
+.settings-action{margin-top:10px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{min-height:44px;border:0;border-right:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
 .seg button:last-child{border-right:0}
@@ -496,12 +507,14 @@ footer{padding-top:28px}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/></symbol>
 </svg>
 
 <header class="top"><div class="wrap">
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
+    <a class="iconbtn" id="settingsLink" href="#configuracoes" aria-label="Abrir configurações" aria-expanded="false"><svg class="ic"><use href="#i-settings"/></svg></a>
     <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
   </nav>
@@ -581,18 +594,29 @@ footer{padding-top:28px}
 
 <div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
 <footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
-<a href="#configuracoes" id="settingsLink">Configurações</a> · Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
+Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
-<div class="thmenu" id="thMenu" role="dialog" aria-label="Configurações de aparência" hidden>
-  <h2>Aparência</h2>
-  <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
-  <h2>Cor de destaque</h2>
-  <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+<div class="thmenu" id="thMenu" role="dialog" aria-label="Configurações" aria-modal="true" hidden>
+  <div class="settings-head"><h2>Configurações</h2><button type="button" id="settingsClose" class="settings-close" aria-label="Fechar configurações">×</button></div>
+  <section class="settings-section">
+    <h3>Aparência</h3>
+    <p>Escolhe como preferes ver a Montra.</p>
+    <label class="settings-label">Tema</label>
+    <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
+    <label class="settings-label">Cor de destaque</label>
+    <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+  </section>
+  <section class="settings-section">
+    <h3>Descoberta</h3>
+    <p>A Montra pode destacar categorias com base nos produtos que visitas e guardas. Esta preferência fica apenas neste dispositivo.</p>
+    <label class="settings-toggle"><input type="checkbox" id="personalizeFeed" checked><span><strong>Recomendações personalizadas</strong><small>Usar os teus interesses para ordenar os anúncios.</small></span></label>
+    <button type="button" class="settings-action" id="clearInterests">Limpar interesses guardados</button>
+  </section>
 </div>
 <script>
 (function(){
 "use strict";
-var K="montra-tema",d=document.documentElement,btn=document.getElementById("settingsLink"),menu=document.getElementById("thMenu"),scrim=null;
+var K="montra-tema",d=document.documentElement,btn=document.getElementById("settingsLink"),menu=document.getElementById("thMenu"),scrim=null,feedToggle=document.getElementById("personalizeFeed");
 var st={mode:d.dataset.mode||"auto",accent:d.dataset.accent||"verde"};
 var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
@@ -605,12 +629,20 @@ function apply(){
  menu.querySelectorAll("[data-accent]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.accent===st.accent));});
 }
 function open(v){
- menu.hidden=!v;if(btn)btn.setAttribute("aria-expanded",String(v));
- if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);}
+ menu.hidden=!v;if(btn){btn.setAttribute("aria-expanded",String(v));btn.classList.toggle("on",v);}
+ if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);document.getElementById("settingsClose").focus();}
  else if(scrim){scrim.remove();scrim=null;}
 }
-if(btn)btn.addEventListener("click",function(e){e.preventDefault();open(menu.hidden);if(!menu.hidden)menu.scrollIntoView({behavior:"smooth",block:"center"});});
+if(btn)btn.addEventListener("click",function(e){e.preventDefault();open(menu.hidden);});
+document.getElementById("settingsClose").addEventListener("click",function(){open(false);if(btn)btn.focus();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){open(false);if(btn)btn.focus();}});
+try{feedToggle.checked=localStorage.getItem("montra-personalize-feed")!=="off";}catch(e){}
+feedToggle.addEventListener("change",function(){try{localStorage.setItem("montra-personalize-feed",feedToggle.checked?"on":"off");}catch(e){};});
+document.getElementById("clearInterests").addEventListener("click",function(){
+ try{localStorage.removeItem("montra-interests");}catch(e){}
+ if(typeof toast==="function")toast("Interesses guardados limpos.");
+ if(typeof refresh==="function")refresh();
+});
 menu.addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.mode)st.mode=b.dataset.mode;
@@ -748,6 +780,7 @@ const isFav = id => store.get("fav").includes(String(id));
 // Preferências ficam apenas neste dispositivo e ajudam a ordenar anúncios relevantes.
 function recordInterest(category, weight = 1) {
   if (!category) return;
+  try { if (localStorage.getItem("montra-personalize-feed") === "off") return; } catch {}
   try {
     const key = "montra-interests";
     const parsed = JSON.parse(localStorage.getItem(key) || "{}");
@@ -1024,7 +1057,8 @@ function homeFetcher() {
 
     // Sem filtros, dá prioridade moderada às categorias que a pessoa costuma ver e guardar.
     if (!result.error && !cat && min == null && max == null && !q && sort === "new" && result.data) {
-      const interests = getInterests();
+      const enabled = (() => { try { return localStorage.getItem("montra-personalize-feed") !== "off"; } catch { return true; } })();
+      const interests = enabled ? getInterests() : {};
       result.data.sort((x, y) => {
         const score = p => Number(interests[p.category] || 0);
         return score(y) - score(x) ||
