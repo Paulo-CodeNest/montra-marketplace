@@ -502,7 +502,6 @@ footer{padding-top:28px}
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
-    <button class="iconbtn" id="thBtn" type="button" aria-label="Tema e cores" aria-expanded="false" aria-controls="thMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h1.5a2 2 0 0 0 0-4"/></svg></button>
     <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
   </nav>
@@ -582,9 +581,9 @@ footer{padding-top:28px}
 
 <div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
 <footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
-Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
+<a href="#configuracoes" id="settingsLink">Configurações</a> · Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
-<div class="thmenu" id="thMenu" role="dialog" aria-label="Tema e cores" hidden>
+<div class="thmenu" id="thMenu" role="dialog" aria-label="Configurações de aparência" hidden>
   <h2>Aparência</h2>
   <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
   <h2>Cor de destaque</h2>
@@ -593,7 +592,7 @@ Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fal
 <script>
 (function(){
 "use strict";
-var K="montra-tema",d=document.documentElement,btn=document.getElementById("thBtn"),menu=document.getElementById("thMenu"),scrim=null;
+var K="montra-tema",d=document.documentElement,btn=document.getElementById("settingsLink"),menu=document.getElementById("thMenu"),scrim=null;
 var st={mode:d.dataset.mode||"auto",accent:d.dataset.accent||"verde"};
 var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
@@ -606,12 +605,12 @@ function apply(){
  menu.querySelectorAll("[data-accent]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.accent===st.accent));});
 }
 function open(v){
- menu.hidden=!v;btn.setAttribute("aria-expanded",String(v));
+ menu.hidden=!v;if(btn)btn.setAttribute("aria-expanded",String(v));
  if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);}
  else if(scrim){scrim.remove();scrim=null;}
 }
-btn.addEventListener("click",function(){open(menu.hidden);});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){open(false);btn.focus();}});
+if(btn)btn.addEventListener("click",function(e){e.preventDefault();open(menu.hidden);if(!menu.hidden)menu.scrollIntoView({behavior:"smooth",block:"center"});});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){open(false);if(btn)btn.focus();}});
 menu.addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.mode)st.mode=b.dataset.mode;
