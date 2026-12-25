@@ -488,6 +488,7 @@ footer{padding-top:28px}
 .saved-search-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);font-weight:600;padding:8px;cursor:pointer;overflow-wrap:anywhere}
 .saved-search-open:before{content:"↗";display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:8px;background:var(--tint);color:var(--at)}
 .saved-search-remove{flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:8px;cursor:pointer}
+.saved-search-count{flex:none;padding:4px 8px;border-radius:999px;background:var(--tint);color:var(--at);font-size:11px;font-weight:700;white-space:nowrap}
 .saved-search-remove:hover{color:var(--err)}
 .related-products{margin-top:34px}
 .related-products .listhead{margin-bottom:14px}
@@ -986,7 +987,26 @@ function renderSavedSearches() {
         toast("Pesquisa removida.");
       }
     });
-    list.append(h("div", { class: "saved-search-item" }, apply, remove));
+    const badge = h("span", { class: "saved-search-count", hidden: true });
+    const row = h("div", { class: "saved-search-item" }, apply, badge, remove);
+    list.append(row);
+
+    if (db && item.savedAt) {
+      let matches = db.from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "approved")
+        .gt("created_at", item.savedAt);
+      if (item.category) matches = matches.eq("category", item.category);
+      if (item.min) matches = matches.gte("price_mzn", Number(item.min));
+      if (item.max) matches = matches.lte("price_mzn", Number(item.max));
+      const term = String(item.query || "").trim().replace(/[,()%*\\_]/g, " ").replace(/\\s+/g, " ");
+      if (term) matches = matches.or("name.ilike.%" + term + "%,description.ilike.%" + term + "%,seller_name.ilike.%" + term + "%");
+      matches.then(result => {
+        if (!row.isConnected || result.error || !result.count) return;
+        badge.textContent = result.count + (result.count === 1 ? " novo" : " novos");
+        badge.hidden = false;
+      }).catch(() => {});
+    }
   });
 }
 
