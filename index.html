@@ -507,6 +507,70 @@ footer{padding-top:28px}
 .personalized .strip{padding-bottom:8px}
 .personalized .strip .card{width:168px}
 @media(min-width:640px){.personalized .strip .card{width:190px}}
+
+
+/* ===== Refinamento visual: hierarquia, descoberta e consistência ===== */
+#viewHome>.wrap{padding-bottom:24px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(118deg,var(--hero) 0%,color-mix(in srgb,var(--hero) 82%,#071b12) 100%);padding:clamp(32px,6vw,58px) 0 clamp(28px,5vw,46px)}
+.hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-115px;top:-205px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.025)}
+.hero h1{max-width:15ch;font-size:clamp(34px,6vw,54px);line-height:1.02;letter-spacing:-.045em}
+.hero p{max-width:48ch;font-size:clamp(15px,2vw,17px);line-height:1.55}
+.searchrow{max-width:700px;gap:10px}
+.searchbox{border-radius:12px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.searchbox input{min-height:56px}
+.fbtn{min-height:56px;border-radius:12px;padding:0 18px}
+.fpanel{border:1px solid rgba(255,255,255,.18);box-shadow:var(--sh);border-radius:12px}
+.explore-head{display:flex;align-items:end;justify-content:space-between;gap:14px;padding-top:28px;margin-bottom:2px}
+.explore-kicker{display:block;margin-bottom:5px;color:var(--at);font-size:10px;font-weight:800;letter-spacing:.16em}
+.explore-head h2{font-family:var(--display);font-size:clamp(22px,4vw,29px);line-height:1.12;letter-spacing:-.035em;margin:0}
+.explore-save{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--at);font-size:13px;font-weight:700;cursor:pointer}
+.explore-save:hover{background:var(--tint);border-color:var(--green)}
+.chips{padding-top:14px;padding-bottom:8px;gap:9px}
+.chip{border-radius:999px;padding:0 17px;min-height:42px;font-weight:600}
+#forYou,#seen,#savedSearches{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.personalized-note{margin:-5px 0 12px;color:var(--muted);font-size:13px}
+#forYou .listhead,#seen .listhead,#savedSearches .listhead{margin-top:0}
+.strip{gap:14px;padding:2px 2px 12px}
+.strip .card{width:clamp(158px,43vw,190px);box-shadow:var(--sh)}
+.strip .card:hover{transform:translateY(-2px);box-shadow:var(--sh-h)}
+.card{border-radius:14px;box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{border-color:color-mix(in srgb,var(--green) 38%,var(--line));box-shadow:var(--sh-h)}
+.thumbbox{background:var(--thumb)}
+.thumb{transition:transform .35s ease}
+.card:hover .thumb{transform:scale(1.035)}
+.card .price{font-size:clamp(17px,2vw,20px);letter-spacing:-.025em;margin-top:11px}
+.card .name{font-size:14px;line-height:1.4;min-height:2.6em}
+.card .meta{padding-bottom:9px!important}
+.fav{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.listhead{align-items:center;margin-top:28px;margin-bottom:14px}
+.listhead h2{font-size:clamp(21px,3vw,26px);letter-spacing:-.035em}
+#homeList .grid{row-gap:16px}
+.pd{gap:clamp(20px,4vw,34px)}
+.pd img.main{border-radius:16px;box-shadow:var(--sh)}
+.pd .price{font-size:clamp(28px,4vw,38px);letter-spacing:-.04em;color:var(--at)}
+.pd h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em}
+.pd dl{padding:16px;border-radius:14px;gap:8px 18px}
+.trust{border-radius:14px;padding:15px}
+.acts .btn{border-radius:12px}
+.shead{border-radius:14px;padding:20px}
+footer{margin-top:24px}
+@media(max-width:520px){
+ .hero{padding:30px 0 26px}
+ .hero:after{right:-220px;top:-220px}
+ .explore-head{align-items:center;padding-top:23px}
+ .explore-save{font-size:12px;padding:0 10px;min-height:38px}
+ .strip .card{width:164px}
+ .listhead{margin-top:24px}
+ #homeList .grid{gap:10px}
+ .card{border-radius:12px}
+ .card .price{margin-top:9px}
+ .fav{width:38px;height:38px}
+}
+@media(hover:none){.card:hover .thumb{transform:none}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.thumb,.card{transition:none!important}}
+:root[data-theme="dark"] .explore-save{background:var(--surface);color:var(--at)}
+:root[data-theme="dark"] .hero{background:linear-gradient(118deg,var(--hero) 0%,color-mix(in srgb,var(--hero) 78%,#000) 100%)}
+
 </style>
 </head>
 <body>
