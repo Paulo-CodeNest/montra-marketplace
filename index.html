@@ -660,6 +660,33 @@ a{transition:color .16s ease}
 }
 @media(prefers-reduced-motion:reduce){.skel{animation:none;background:var(--thumb)}}
 
+
+/* Configurações: painel organizado e acessível */
+.thmenu{width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 86px);overflow-y:auto;padding:0;border-radius:18px;top:calc(env(safe-area-inset-top) + 72px);box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.thmenu-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.thmenu-head strong{display:block;font-family:var(--display);font-size:20px;letter-spacing:-.02em}
+.thmenu-head span,.thmenu-foot{display:block;color:var(--muted);font-size:12px}
+.thclose{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.thsection{padding:16px 18px;border-bottom:1px solid var(--line)}
+.thmenu .thsection h2{font-size:13px;color:var(--ink);font-weight:800;margin:0 0 12px}
+.thlabel{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 7px}
+.thsection .seg{margin-bottom:14px}
+.thsection .sw{margin-bottom:2px}
+.thoption{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 0 0;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.thoption strong,.thoption small{display:block}
+.thoption strong{font-size:14px}
+.thoption small{font-size:12px;color:var(--muted);margin-top:2px}
+.thswitch{width:42px;height:24px;flex:none;border-radius:99px;background:var(--line);position:relative;transition:background .18s}
+.thswitch:after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .18s}
+.thoption[aria-pressed="true"] .thswitch{background:var(--green)}
+.thoption[aria-pressed="true"] .thswitch:after{transform:translateX(18px)}
+.thmenu-foot{padding:12px 18px 15px}
+:root[data-text-size="large"] body{font-size:18px}
+:root[data-text-size="large"] .meta,:root[data-text-size="large"] .hint,:root[data-text-size="large"] .lead,:root[data-text-size="large"] .field>label{font-size:calc(1em + 1px)}
+:root[data-text-size="large"] .btn,:root[data-text-size="large"] input,:root[data-text-size="large"] select,:root[data-text-size="large"] textarea{font-size:17px}
+:root[data-reduce-motion="true"] *,:root[data-reduce-motion="true"] *:before,:root[data-reduce-motion="true"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:520px){.thmenu{right:10px;left:10px;width:auto;top:calc(env(safe-area-inset-top) + 70px);max-height:calc(100dvh - 82px)}}
+
 </style>
 </head>
 <body>
@@ -680,7 +707,7 @@ a{transition:color .16s ease}
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
-    <button class="iconbtn" id="thBtn" type="button" aria-label="Mais opções" title="Mais opções" aria-expanded="false" aria-controls="thMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button>
+    <button class="iconbtn" id="thBtn" type="button" aria-label="Configurações" title="Configurações" aria-expanded="false" aria-controls="thMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button>
     <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
   </nav>
@@ -769,38 +796,53 @@ a{transition:color .16s ease}
 <footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
 Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
-<div class="thmenu" id="thMenu" role="dialog" aria-label="Tema e cores" hidden>
-  <h2>Aparência</h2>
-  <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
-  <h2>Cor de destaque</h2>
-  <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+<div class="thmenu" id="thMenu" role="dialog" aria-label="Configurações da Montra" aria-modal="true" hidden>
+  <div class="thmenu-head"><div><strong>Configurações</strong><span>Personaliza a tua experiência</span></div><button class="thclose" id="thClose" type="button" aria-label="Fechar configurações">×</button></div>
+  <section class="thsection"><h2>Aparência</h2>
+    <label class="thlabel">Tema</label>
+    <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
+    <label class="thlabel">Cor de destaque</label>
+    <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+  </section>
+  <section class="thsection"><h2>Leitura e acessibilidade</h2>
+    <label class="thlabel">Tamanho do texto</label>
+    <div class="seg" id="thText"><button type="button" data-text="normal" aria-pressed="false">Normal</button><button type="button" data-text="large" aria-pressed="false">Maior</button></div>
+    <button class="thoption" id="thMotion" type="button" aria-pressed="false"><span><strong>Reduzir animações</strong><small>Menos movimentos e transições na página</small></span><span class="thswitch" aria-hidden="true"></span></button>
+  </section>
+  <div class="thmenu-foot">As preferências ficam guardadas neste dispositivo.</div>
 </div>
 <script>
 (function(){
 "use strict";
-var K="montra-tema",d=document.documentElement,btn=document.getElementById("thBtn"),menu=document.getElementById("thMenu"),scrim=null;
-var st={mode:d.dataset.mode||"auto",accent:d.dataset.accent||"verde"};
+var K="montra-tema",d=document.documentElement,btn=document.getElementById("thBtn"),menu=document.getElementById("thMenu"),closeBtn=document.getElementById("thClose"),motionBtn=document.getElementById("thMotion"),scrim=null;
+var saved={};try{saved=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){}
+var st={mode:saved.mode||d.dataset.mode||"auto",accent:saved.accent||d.dataset.accent||"verde",text:saved.text||"normal",reduceMotion:!!saved.reduceMotion};
 var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
 function apply(){
  var dark=st.mode==="dark"||(st.mode==="auto"&&mq&&mq.matches);
- d.dataset.mode=st.mode;d.dataset.theme=dark?"dark":"light";d.dataset.accent=st.accent;
+ d.dataset.mode=st.mode;d.dataset.theme=dark?"dark":"light";d.dataset.accent=st.accent;d.dataset.textSize=st.text;d.dataset.reduceMotion=st.reduceMotion?"true":"false";
  var m=document.querySelector('meta[name="theme-color"]');
  if(m)m.setAttribute("content",dark?"#0d1511":({verde:"#0b5a3c",azul:"#1d4ed8",laranja:"#c2410c",roxo:"#6d28d9"})[st.accent]||"#0b5a3c");
  menu.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===st.mode));});
  menu.querySelectorAll("[data-accent]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.accent===st.accent));});
+ menu.querySelectorAll("[data-text]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.text===st.text));});
+ motionBtn.setAttribute("aria-pressed",String(st.reduceMotion));
 }
 function open(v){
  menu.hidden=!v;btn.setAttribute("aria-expanded",String(v));
- if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);}
+ if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);closeBtn.focus();}
  else if(scrim){scrim.remove();scrim=null;}
 }
 btn.addEventListener("click",function(){open(menu.hidden);});
+closeBtn.addEventListener("click",function(){open(false);btn.focus();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){open(false);btn.focus();}});
 menu.addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.mode)st.mode=b.dataset.mode;
  if(b.dataset.accent)st.accent=b.dataset.accent;
+ if(b.dataset.text)st.text=b.dataset.text;
+ if(b===motionBtn)st.reduceMotion=!st.reduceMotion;
  save();apply();
 });
 if(mq){var ch=function(){if(st.mode==="auto")apply();};mq.addEventListener?mq.addEventListener("change",ch):mq.addListener(ch);}
