@@ -494,6 +494,12 @@ footer{padding-top:28px}
 .related-products .listhead{margin-bottom:14px}
 .related-products .grid{margin-bottom:8px}
 @media(min-width:640px){.saved-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.explore-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-top:20px}
+.explore-kicker{display:block;color:var(--green);font-size:10px;letter-spacing:.12em;font-weight:800;margin-bottom:3px}
+.explore-head h2{font-family:var(--display);font-size:21px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.explore-save{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--green);font-size:13px;font-weight:700;cursor:pointer}
+.explore-save:hover{background:var(--tint);border-color:var(--green)}
+@media(max-width:360px){.explore-head{align-items:flex-start;flex-direction:column}.explore-save{min-height:36px}}
 </style>
 </head>
 <body>
@@ -542,6 +548,10 @@ footer{padding-top:28px}
     </div>
   </div></section>
   <div class="wrap">
+    <div class="explore-head">
+      <div><span class="explore-kicker">DESCOBRE NA MONTRA</span><h2>Explora por categoria</h2></div>
+      <button class="explore-save" type="button" id="saveSearchHome">Guardar pesquisa</button>
+    </div>
     <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
     <section id="seen" hidden><div class="listhead"><h2>Vistos por ti</h2></div><div class="strip" id="seenList"></div></section>
     <section id="savedSearches" class="saved-searches" hidden><div class="listhead"><h2>As tuas pesquisas</h2><span>Guardadas neste dispositivo</span></div><div id="savedSearchList" class="saved-search-list"></div></section>
@@ -1039,6 +1049,7 @@ function saveCurrentSearch() {
 }
 
 $("saveSearch").addEventListener("click", saveCurrentSearch);
+$("saveSearchHome").addEventListener("click", saveCurrentSearch);
 CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
 
 function drawChips() {
