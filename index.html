@@ -2874,6 +2874,14 @@ function go() {
     drawForYou();
   }
 
+  document.querySelectorAll(".mobile-dock a").forEach(a => {
+    const key = a.dataset.dock;
+    const active = (key === "explorar" && (!view || view === "pesquisa")) ||
+      (key === "favoritos" && view === "favoritos") ||
+      (key === "anunciar" && view === "anunciar") ||
+      (key === "perfil" && view === "perfil");
+    if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
   window.scrollTo(0, 0);
 }
 
