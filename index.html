@@ -500,6 +500,13 @@ footer{padding-top:28px}
 .explore-save{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--green);font-size:13px;font-weight:700;cursor:pointer}
 .explore-save:hover{background:var(--tint);border-color:var(--green)}
 @media(max-width:360px){.explore-head{align-items:flex-start;flex-direction:column}.explore-save{min-height:36px}}
+
+.personalized{margin:22px 0 8px}
+.personalized .listhead{margin-bottom:12px;align-items:baseline}
+.personalized-note{font-size:13px;color:var(--muted);margin:-7px 0 12px}
+.personalized .strip{padding-bottom:8px}
+.personalized .strip .card{width:168px}
+@media(min-width:640px){.personalized .strip .card{width:190px}}
 </style>
 </head>
 <body>
@@ -553,6 +560,7 @@ footer{padding-top:28px}
       <button class="explore-save" type="button" id="saveSearchHome">Guardar pesquisa</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
+    <section id="forYou" class="personalized" hidden><div class="listhead"><h2>Talvez te interesse</h2></div><p class="personalized-note">Sugestões com base nos produtos que viste e guardaste.</p><div class="strip" id="forYouList"></div></section>
     <section id="seen" hidden><div class="listhead"><h2>Vistos por ti</h2></div><div class="strip" id="seenList"></div></section>
     <section id="savedSearches" class="saved-searches" hidden><div class="listhead"><h2>As tuas pesquisas</h2><span>Guardadas neste dispositivo</span></div><div id="savedSearchList" class="saved-search-list"></div></section>
     <div class="listhead"><h2 id="homeTitle">Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
@@ -1183,6 +1191,53 @@ $("searchForm").addEventListener("submit", e => {
   $("q").blur();
   refresh();
 });
+
+
+async function drawForYou() {
+  const section = $("forYou");
+  const box = $("forYouList");
+  if (!section || !box || !db) return;
+
+  const seenIds = store.get("seen").slice(0, 12);
+  const favIds = store.get("fav").slice(0, 12);
+  const sourceIds = [...new Set([...seenIds, ...favIds])];
+  if (!sourceIds.length) { section.hidden = true; return; }
+
+  const source = await db.from("products")
+    .select("id,category")
+    .eq("status", "approved")
+    .in("id", sourceIds);
+  if (source.error || !source.data || !source.data.length) { section.hidden = true; return; }
+
+  const weights = new Map();
+  source.data.forEach(p => {
+    if (!p.category) return;
+    const weight = seenIds.includes(String(p.id)) ? 2 : 3;
+    weights.set(p.category, (weights.get(p.category) || 0) + weight);
+  });
+  const categories = [...weights.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => name);
+  if (!categories.length) { section.hidden = true; return; }
+
+  const result = await db.from("products")
+    .select(COLS)
+    .eq("status", "approved")
+    .in("category", categories)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (result.error || !result.data) { section.hidden = true; return; }
+
+  const excluded = new Set(sourceIds);
+  const recommendations = result.data
+    .filter(p => !excluded.has(String(p.id)))
+    .slice(0, 8);
+  if (!recommendations.length) { section.hidden = true; return; }
+
+  box.replaceChildren(...recommendations.map(card));
+  section.hidden = false;
+}
 
 async function drawSeen() {
   const ids = store.get("seen").slice(0, 10);
@@ -2571,6 +2626,7 @@ function go() {
     return;
   } else {
     drawSeen();
+    drawForYou();
   }
 
   window.scrollTo(0, 0);
