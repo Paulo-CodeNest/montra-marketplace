@@ -482,6 +482,17 @@ footer{position:relative;padding-top:34px}
 .chips{padding-top:18px}
 footer{padding-top:28px}
 @media(min-width:768px){.hero{padding:40px 0 42px}}
+.saved-searches{margin:20px 0 24px}
+.saved-search-list{display:grid;gap:8px}
+.saved-search-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px}
+.saved-search-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);font-weight:600;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.saved-search-open:before{content:"↗";display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:8px;background:var(--tint);color:var(--at)}
+.saved-search-remove{flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:8px;cursor:pointer}
+.saved-search-remove:hover{color:var(--err)}
+.related-products{margin-top:34px}
+.related-products .listhead{margin-bottom:14px}
+.related-products .grid{margin-bottom:8px}
+@media(min-width:640px){.saved-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -526,11 +537,13 @@ footer{padding-top:28px}
       <div><label for="pmax">Preço máximo (MZN)</label><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="Sem limite"></div>
       <div class="sort"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="low">Menor preço</option><option value="high">Maior preço</option></select></div>
       <div class="fact"><button class="link" type="button" id="fClear">Limpar filtros</button><span class="hint">Aplicados automaticamente</span></div>
+      <div class="fact"><button class="btn ghost full" type="button" id="saveSearch">Guardar esta pesquisa</button></div>
     </div>
   </div></section>
   <div class="wrap">
     <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
     <section id="seen" hidden><div class="listhead"><h2>Vistos por ti</h2></div><div class="strip" id="seenList"></div></section>
+    <section id="savedSearches" class="saved-searches" hidden><div class="listhead"><h2>As tuas pesquisas</h2><span>Guardadas neste dispositivo</span></div><div id="savedSearchList" class="saved-search-list"></div></section>
     <div class="listhead"><h2 id="homeTitle">Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
     <div id="homeList"></div>
   </div>
@@ -929,6 +942,83 @@ const emptyState = (t, p, extra) => () => h("div", { class: "state" },
 /* ---------- início: filtros ---------- */
 let cat = "", query = "", timer = null, homeList = null;
 
+const SAVED_SEARCH_KEY = "montra-pesquisas-guardadas";
+function readSavedSearches() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SAVED_SEARCH_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(x => x && typeof x === "object") : [];
+  } catch { return []; }
+}
+
+function renderSavedSearches() {
+  const section = $("savedSearches");
+  const list = $("savedSearchList");
+  if (!section || !list) return;
+  const saved = readSavedSearches();
+  section.hidden = !saved.length;
+  list.replaceChildren();
+  saved.forEach(item => {
+    const label = [item.query, item.category, item.min ? "desde " + money(item.min) : "", item.max ? "até " + money(item.max) : ""].filter(Boolean).join(" · ") || "Todos os anúncios";
+    const apply = h("button", {
+      class: "saved-search-open",
+      type: "button",
+      text: label,
+      onclick: () => {
+        query = item.query || "";
+        cat = item.category || "";
+        $("q").value = query;
+        $("pmin").value = item.min || "";
+        $("pmax").value = item.max || "";
+        $("sort").value = item.sort || "new";
+        drawChips();
+        refresh();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    const remove = h("button", {
+      class: "saved-search-remove",
+      type: "button",
+      text: "Remover",
+      "aria-label": "Remover pesquisa guardada",
+      onclick: () => {
+        localStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(readSavedSearches().filter(x => x.id !== item.id)));
+        renderSavedSearches();
+        toast("Pesquisa removida.");
+      }
+    });
+    list.append(h("div", { class: "saved-search-item" }, apply, remove));
+  });
+}
+
+function saveCurrentSearch() {
+  const item = {
+    id: String(Date.now()),
+    query: $("q").value.trim(),
+    category: cat,
+    min: $("pmin").value,
+    max: $("pmax").value,
+    sort: $("sort").value,
+    savedAt: new Date().toISOString()
+  };
+  if (!item.query && !item.category && !item.min && !item.max && item.sort === "new") {
+    toast("Define uma pesquisa ou filtro antes de guardar.");
+    return;
+  }
+  const saved = readSavedSearches();
+  const duplicate = saved.some(x =>
+    (x.query || "") === item.query && (x.category || "") === item.category &&
+    String(x.min || "") === item.min && String(x.max || "") === item.max &&
+    (x.sort || "new") === item.sort
+  );
+  if (duplicate) { toast("Esta pesquisa já está guardada."); return; }
+  try {
+    localStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify([item, ...saved].slice(0, 8)));
+    renderSavedSearches();
+    toast("Pesquisa guardada neste dispositivo.");
+  } catch { toast("Não foi possível guardar a pesquisa neste dispositivo."); }
+}
+
+$("saveSearch").addEventListener("click", saveCurrentSearch);
 CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
 
 function drawChips() {
@@ -1224,6 +1314,30 @@ async function showProduct(id) {
       )
     )
   );
+
+  if (p.category && db) {
+    const relatedSection = h("section", { class: "related-products" },
+      h("div", { class: "listhead" },
+        h("h2", { text: "Também podes gostar" }),
+        h("span", { text: p.category })
+      )
+    );
+    const relatedBox = h("div");
+    relatedSection.append(relatedBox);
+    page.append(relatedSection);
+    mountList(
+      relatedBox,
+      (a, b) => db.from("products")
+        .select(COLS)
+        .eq("status", "approved")
+        .eq("category", p.category)
+        .neq("id", p.id)
+        .order("created_at", { ascending: false })
+        .range(a, b),
+      emptyState("Ainda não há alternativas", "Quando houver mais anúncios nesta categoria, vais encontrá-los aqui.", null),
+      null
+    );
+  }
 }
 
 function showSeller(key) {
@@ -2436,6 +2550,7 @@ window.addEventListener("hashchange", go);
 Promise.all([probe(), loadMe()]).then(() => {
   initPicker();
   drawChips();
+  renderSavedSearches();
   refresh();
   go();
 });
