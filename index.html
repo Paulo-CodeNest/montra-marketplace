@@ -482,6 +482,235 @@ footer{position:relative;padding-top:34px}
 .chips{padding-top:18px}
 footer{padding-top:28px}
 @media(min-width:768px){.hero{padding:40px 0 42px}}
+.saved-searches{margin:20px 0 24px}
+.saved-search-list{display:grid;gap:8px}
+.saved-search-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px}
+.saved-search-open{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);font-weight:600;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.saved-search-open:before{content:"↗";display:inline-grid;place-items:center;width:26px;height:26px;margin-right:9px;border-radius:8px;background:var(--tint);color:var(--at)}
+.saved-search-remove{flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:8px;cursor:pointer}
+.saved-search-count{flex:none;padding:4px 8px;border-radius:999px;background:var(--tint);color:var(--at);font-size:11px;font-weight:700;white-space:nowrap}
+.saved-search-remove:hover{color:var(--err)}
+.related-products{margin-top:34px}
+.related-products .listhead{margin-bottom:14px}
+.related-products .grid{margin-bottom:8px}
+@media(min-width:640px){.saved-search-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.explore-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-top:20px}
+.explore-kicker{display:block;color:var(--green);font-size:10px;letter-spacing:.12em;font-weight:800;margin-bottom:3px}
+.explore-head h2{font-family:var(--display);font-size:21px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.explore-save{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--green);font-size:13px;font-weight:700;cursor:pointer}
+.explore-save:hover{background:var(--tint);border-color:var(--green)}
+@media(max-width:360px){.explore-head{align-items:flex-start;flex-direction:column}.explore-save{min-height:36px}}
+
+.personalized{margin:22px 0 8px}
+.personalized .listhead{margin-bottom:12px;align-items:baseline}
+.personalized-note{font-size:13px;color:var(--muted);margin:-7px 0 12px}
+.personalized .strip{padding-bottom:8px}
+.personalized .strip .card{width:168px}
+@media(min-width:640px){.personalized .strip .card{width:190px}}
+
+
+/* ===== Refinamento visual: hierarquia, descoberta e consistência ===== */
+#viewHome>.wrap{padding-bottom:24px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(118deg,var(--hero) 0%,color-mix(in srgb,var(--hero) 82%,#071b12) 100%);padding:clamp(32px,6vw,58px) 0 clamp(28px,5vw,46px)}
+.hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-115px;top:-205px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.025)}
+.hero h1{max-width:15ch;font-size:clamp(34px,6vw,54px);line-height:1.02;letter-spacing:-.045em}
+.hero p{max-width:48ch;font-size:clamp(15px,2vw,17px);line-height:1.55}
+.searchrow{max-width:700px;gap:10px}
+.searchbox{border-radius:12px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.searchbox input{min-height:56px}
+.fbtn{min-height:56px;border-radius:12px;padding:0 18px}
+.fpanel{border:1px solid rgba(255,255,255,.18);box-shadow:var(--sh);border-radius:12px}
+.explore-head{display:flex;align-items:end;justify-content:space-between;gap:14px;padding-top:28px;margin-bottom:2px}
+.explore-kicker{display:block;margin-bottom:5px;color:var(--at);font-size:10px;font-weight:800;letter-spacing:.16em}
+.explore-head h2{font-family:var(--display);font-size:clamp(22px,4vw,29px);line-height:1.12;letter-spacing:-.035em;margin:0}
+.explore-save{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--at);font-size:13px;font-weight:700;cursor:pointer}
+.explore-save:hover{background:var(--tint);border-color:var(--green)}
+.chips{padding-top:14px;padding-bottom:8px;gap:9px}
+.chip{border-radius:999px;padding:0 17px;min-height:42px;font-weight:600}
+#forYou,#seen,#savedSearches{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.personalized-note{margin:-5px 0 12px;color:var(--muted);font-size:13px}
+#forYou .listhead,#seen .listhead,#savedSearches .listhead{margin-top:0}
+.strip{gap:14px;padding:2px 2px 12px}
+.strip .card{width:clamp(158px,43vw,190px);box-shadow:var(--sh)}
+.strip .card:hover{transform:translateY(-2px);box-shadow:var(--sh-h)}
+.card{border-radius:14px;box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{border-color:color-mix(in srgb,var(--green) 38%,var(--line));box-shadow:var(--sh-h)}
+.thumbbox{background:var(--thumb)}
+.thumb{transition:transform .35s ease}
+.card:hover .thumb{transform:scale(1.035)}
+.card .price{font-size:clamp(17px,2vw,20px);letter-spacing:-.025em;margin-top:11px}
+.card .name{font-size:14px;line-height:1.4;min-height:2.6em}
+.card .meta{padding-bottom:9px!important}
+.fav{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.listhead{align-items:center;margin-top:28px;margin-bottom:14px}
+.listhead h2{font-size:clamp(21px,3vw,26px);letter-spacing:-.035em}
+#homeList .grid{row-gap:16px}
+.pd{gap:clamp(20px,4vw,34px)}
+.pd img.main{border-radius:16px;box-shadow:var(--sh)}
+.pd .price{font-size:clamp(28px,4vw,38px);letter-spacing:-.04em;color:var(--at)}
+.pd h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em}
+.pd dl{padding:16px;border-radius:14px;gap:8px 18px}
+.trust{border-radius:14px;padding:15px}
+.acts .btn{border-radius:12px}
+.shead{border-radius:14px;padding:20px}
+footer{margin-top:24px}
+@media(max-width:520px){
+ .hero{padding:30px 0 26px}
+ .hero:after{right:-220px;top:-220px}
+ .explore-head{align-items:center;padding-top:23px}
+ .explore-save{font-size:12px;padding:0 10px;min-height:38px}
+ .strip .card{width:164px}
+ .listhead{margin-top:24px}
+ #homeList .grid{gap:10px}
+ .card{border-radius:12px}
+ .card .price{margin-top:9px}
+ .fav{width:38px;height:38px}
+}
+@media(hover:none){.card:hover .thumb{transform:none}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.thumb,.card{transition:none!important}}
+:root[data-theme="dark"] .explore-save{background:var(--surface);color:var(--at)}
+:root[data-theme="dark"] .hero{background:linear-gradient(118deg,var(--hero) 0%,color-mix(in srgb,var(--hero) 78%,#000) 100%)}
+
+
+
+/* ===== Sistema visual consistente para todas as áreas ===== */
+:root{--surface-raised:var(--surface);--radius-card:16px;--radius-control:11px}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:not(:disabled),a{touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.58}
+a{transition:color .16s ease}
+.btn,.iconbtn,.chip,.fbtn,.explore-save,.contact,.saved-search-open,.saved-search-remove{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+.btn:active,.explore-save:active,.chip:active{transform:translateY(1px)}
+.top{box-shadow:0 2px 14px rgba(20,32,26,.055)}
+.nav .iconbtn{border-radius:12px}
+.subnav{position:relative;z-index:4}
+.subnav a{font-size:13px;letter-spacing:.01em}
+.page{width:100%}
+.page>.back{margin-bottom:10px}
+#homeList{min-height:140px}
+#homeList .grid{align-items:stretch}
+.card-main{flex:1}
+.card-main:focus-visible{outline-offset:-3px;border-radius:12px}
+.card .contact{font-weight:700}
+.card .contact .ic{width:17px;height:17px}
+.card .meta{color:var(--muted)}
+.card.rq{box-shadow:var(--sh)}
+.state{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 22px;margin:18px 0;box-shadow:var(--sh)}
+.state h3{letter-spacing:-.025em}
+.more .btn{min-width:180px}
+.skel{position:relative;overflow:hidden;min-height:210px;border-radius:14px;background:linear-gradient(100deg,var(--thumb) 25%,var(--surface-2) 38%,var(--thumb) 62%);background-size:400% 100%;animation:montraShimmer 1.35s ease infinite}
+@keyframes montraShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+/* Detalhe do anúncio */
+.pd{gap:clamp(22px,4vw,42px)}
+.pd>div:first-child{min-width:0}
+.pd>div:last-child{min-width:0}
+.pd img.main{aspect-ratio:1/1;max-height:min(68vh,680px);object-fit:contain;background:var(--thumb)}
+.pd h1{line-height:1.12;margin:7px 0 14px;overflow-wrap:anywhere}
+.pd dl{display:grid;grid-template-columns:minmax(82px,.55fr) 1fr;gap:10px 14px;margin:18px 0}
+.pd dl dt{color:var(--muted);font-size:13px}
+.pd dl dd{margin:0;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.pd .desc{line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0 22px}
+.pd .acts{gap:9px}
+.pd .acts .btn{min-height:48px}
+.pd .trust{margin-top:14px;line-height:1.55}
+.gal button{width:72px;height:72px;transition:border-color .15s,transform .15s}
+.gal button:active{transform:scale(.97)}
+@media(min-width:800px){.pd>div:first-child{position:sticky;top:94px}.pd img.main{max-height:calc(100vh - 150px)}}
+/* Publicação e formulários */
+.pub{max-width:680px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,32px);margin-top:18px;margin-bottom:32px;box-shadow:var(--sh)}
+.pub h1{font-size:clamp(27px,4vw,35px);letter-spacing:-.04em}
+.pub .lead{font-size:14px;line-height:1.6}
+.pub .field{margin-bottom:20px}
+.pub .field>label,.pub .field>.lbl{font-size:14px;font-weight:700}
+.pub .field input,.pub .field select,.pub .field textarea{min-height:48px;border-radius:var(--radius-control);padding:11px 13px}
+.pub .field textarea{min-height:124px}
+.pub .drop{min-height:166px;border-radius:14px;background:var(--surface-2)}
+.pub .drop:hover{background:var(--tint)}
+.pub .fmsg{border-radius:12px}
+.pub .btn{min-height:48px}
+.pub .row{gap:14px}
+.profile-hero,.profile-edit-card,.shead{background:var(--surface);border-color:var(--line);border-radius:var(--radius-card);box-shadow:var(--sh)}
+.profile-section{padding-top:8px}
+.profile-section .listhead{margin-bottom:16px}
+.profile-detail{border-radius:12px}
+.profile-edit-card{padding:clamp(16px,3vw,24px)}
+.profile-actions .btn{min-height:46px}
+.shead{padding:clamp(18px,3vw,26px);margin:8px 0 18px}
+.shead h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.035em}
+.shead .meta{line-height:1.55}
+.saved-search-item{border-radius:12px;box-shadow:0 1px 3px rgba(20,32,26,.035)}
+.saved-search-open{border-radius:9px}
+.toast{border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);font-weight:600;padding:12px 16px;max-width:min(92vw,480px);text-align:center}
+.thmenu{border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+/* Estados de foco acessíveis */
+.btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.fbtn:focus-visible,.explore-save:focus-visible,.gal button:focus-visible,.contact:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 60%,#fff);outline-offset:3px}
+:root[data-theme="dark"] .pub,:root[data-theme="dark"] .state{background:var(--surface);border-color:var(--line)}
+:root[data-theme="dark"] .pub .drop{background:var(--surface-2)}
+:root[data-theme="dark"] .profile-hero,:root[data-theme="dark"] .profile-edit-card,:root[data-theme="dark"] .shead{background:var(--surface);border-color:var(--line)}
+@media(max-width:640px){
+ .page{padding-top:12px;padding-bottom:42px}
+ .pub{border-radius:14px;margin-top:10px;padding:18px 15px}
+ .pd{gap:20px}
+ .pd img.main{max-height:none}
+ .pd dl{grid-template-columns:94px 1fr}
+ .pd .acts{display:grid;grid-template-columns:1fr 1fr}
+ .pd .acts .btn:first-child{grid-column:1/-1}
+ .state{padding:22px 17px}
+ .shead{padding:18px 16px}
+}
+@media(prefers-reduced-motion:reduce){.skel{animation:none;background:var(--thumb)}}
+
+
+/* Configurações: painel organizado e acessível */
+.thmenu{width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 86px);overflow-y:auto;padding:0;border-radius:18px;top:calc(env(safe-area-inset-top) + 72px);box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.thmenu-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.thmenu-head strong{display:block;font-family:var(--display);font-size:20px;letter-spacing:-.02em}
+.thmenu-head span,.thmenu-foot{display:block;color:var(--muted);font-size:12px}
+.thclose{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.thsection{padding:16px 18px;border-bottom:1px solid var(--line)}
+.thmenu .thsection h2{font-size:13px;color:var(--ink);font-weight:800;margin:0 0 12px}
+.thlabel{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 7px}
+.thsection .seg{margin-bottom:14px}
+.thsection .sw{margin-bottom:2px}
+.thoption{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 0 0;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.thoption strong,.thoption small{display:block}
+.thoption strong{font-size:14px}
+.thoption small{font-size:12px;color:var(--muted);margin-top:2px}
+.thswitch{width:42px;height:24px;flex:none;border-radius:99px;background:var(--line);position:relative;transition:background .18s}
+.thswitch:after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .18s}
+.thoption[aria-pressed="true"] .thswitch{background:var(--green)}
+.thoption[aria-pressed="true"] .thswitch:after{transform:translateX(18px)}
+.thmenu-foot{padding:12px 18px 15px}
+:root[data-text-size="large"] body{font-size:18px}
+:root[data-text-size="large"] .meta,:root[data-text-size="large"] .hint,:root[data-text-size="large"] .lead,:root[data-text-size="large"] .field>label{font-size:calc(1em + 1px)}
+:root[data-text-size="large"] .btn,:root[data-text-size="large"] input,:root[data-text-size="large"] select,:root[data-text-size="large"] textarea{font-size:17px}
+:root[data-reduce-motion="true"] *,:root[data-reduce-motion="true"] *:before,:root[data-reduce-motion="true"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:520px){.thmenu{right:10px;left:10px;width:auto;top:calc(env(safe-area-inset-top) + 70px);max-height:calc(100dvh - 82px)}}
+
+
+/* Navegação principal e páginas de apoio */
+.mobile-dock{display:none}
+.help-intro{padding:12px 0 18px;max-width:680px}
+.help-intro h1{font-family:var(--display);font-size:clamp(28px,5vw,40px);line-height:1.08;letter-spacing:-.025em;margin:8px 0}
+.help-intro p{color:var(--muted);margin:0}
+.help-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 22px}
+.help-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.help-card h2,.help-contact h2{font-family:var(--display);font-size:19px;margin:0 0 7px}
+.help-card p,.help-contact p{color:var(--muted);margin:0;line-height:1.55}
+.help-contact{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:20px;margin:8px 0 20px}
+.help-contact .btn{margin-top:14px}
+@media(max-width:640px){
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .subnav{display:none}
+ .mobile-dock{position:fixed;z-index:15;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -5px 18px rgba(20,32,26,.07)}
+ .mobile-dock a{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600}
+ .mobile-dock a .ic{width:19px;height:19px}
+ .mobile-dock a[aria-current="page"]{color:var(--green)}
+ .mobile-dock a[data-dock="anunciar"] .ic{width:21px;height:21px}
+ .help-grid{grid-template-columns:1fr}
+ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <body>
@@ -493,6 +722,8 @@ footer{padding-top:28px}
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9Z"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
@@ -502,12 +733,12 @@ footer{padding-top:28px}
   <a class="logo" href="#" aria-label="Montra, página inicial">
     <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="24" height="22" rx="3" fill="#0b5a3c"/><path d="M2 11h24" stroke="#fff" stroke-width="2"/><path d="M8 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Montra</a>
   <nav class="nav" aria-label="Principal">
-    <button class="iconbtn" id="thBtn" type="button" aria-label="Tema e cores" aria-expanded="false" aria-controls="thMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h1.5a2 2 0 0 0 0-4"/></svg></button>
+    <button class="iconbtn" id="thBtn" type="button" aria-label="Configurações" title="Configurações" aria-expanded="false" aria-controls="thMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button>
     <a class="iconbtn" id="navAcc" href="#/entrar" aria-label="Entrar ou criar conta"><svg class="ic"><use href="#i-user"/></svg></a>
     <a class="btn sm" href="#anunciar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Anunciar</a>
   </nav>
 </div></header>
-<div class="subnav"><div class="wrap"><a href="#/pedidos">Pedidos</a><a href="#/favoritos">Favoritos</a></div></div>
+<div class="subnav"><div class="wrap"><a href="#">Explorar</a><a href="#/pesquisa">Pesquisa</a><a href="#/pedidos">Pedidos</a><a href="#/favoritos">Favoritos</a><a href="#/perfil">Minha Montra</a><a href="#/ajuda">Ajuda</a></div></div>
 
 <main>
 <div id="viewHome">
@@ -526,11 +757,18 @@ footer{padding-top:28px}
       <div><label for="pmax">Preço máximo (MZN)</label><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="Sem limite"></div>
       <div class="sort"><label for="sort">Ordenar por</label><select id="sort"><option value="new">Mais recentes</option><option value="low">Menor preço</option><option value="high">Maior preço</option></select></div>
       <div class="fact"><button class="link" type="button" id="fClear">Limpar filtros</button><span class="hint">Aplicados automaticamente</span></div>
+      <div class="fact"><button class="btn ghost full" type="button" id="saveSearch">Guardar esta pesquisa</button></div>
     </div>
   </div></section>
   <div class="wrap">
+    <div class="explore-head">
+      <div><span class="explore-kicker">DESCOBRE NA MONTRA</span><h2>Explora por categoria</h2></div>
+      <button class="explore-save" type="button" id="saveSearchHome">Guardar pesquisa</button>
+    </div>
     <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
+    <section id="forYou" class="personalized" hidden><div class="listhead"><h2>Talvez te interesse</h2></div><p class="personalized-note">Sugestões com base nos produtos que viste e guardaste.</p><div class="strip" id="forYouList"></div></section>
     <section id="seen" hidden><div class="listhead"><h2>Vistos por ti</h2></div><div class="strip" id="seenList"></div></section>
+    <section id="savedSearches" class="saved-searches" hidden><div class="listhead"><h2>As tuas pesquisas</h2><span>Guardadas neste dispositivo</span></div><div id="savedSearchList" class="saved-search-list"></div></section>
     <div class="listhead"><h2 id="homeTitle">Anúncios recentes</h2><span id="count" aria-live="polite"></span></div>
     <div id="homeList"></div>
   </div>
@@ -581,41 +819,57 @@ footer{padding-top:28px}
 </main>
 
 <div class="trustbar foot"><div class="wrap"><span><svg class="ic"><use href="#i-check"/></svg>Grátis, sem comissões</span><span><svg class="ic"><use href="#i-check"/></svg>Anúncios revistos antes de publicar</span><span><svg class="ic"><use href="#i-check"/></svg>Contacto direto por WhatsApp</span></div></div>
+<nav class="mobile-dock" aria-label="Navegação rápida"><a href="#" data-dock="explorar"><svg class="ic"><use href="#i-home"/></svg><span>Explorar</span></a><a href="#/favoritos" data-dock="favoritos"><svg class="ic"><use href="#i-heart"/></svg><span>Favoritos</span></a><a href="#anunciar" data-dock="anunciar"><svg class="ic"><use href="#i-plus"/></svg><span>Anunciar</span></a><a href="#/perfil" data-dock="perfil"><svg class="ic"><use href="#i-user"/></svg><span>Minha Montra</span></a></nav>
 <footer><div class="wrap">Montra, compra e venda na Beira, Moçambique.<br>
 Dúvidas ou burlas? <a id="footWa" rel="noopener noreferrer" target="_blank">Fale connosco no WhatsApp</a>.</div></footer>
 
-<div class="thmenu" id="thMenu" role="dialog" aria-label="Tema e cores" hidden>
-  <h2>Aparência</h2>
-  <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
-  <h2>Cor de destaque</h2>
-  <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+<div class="thmenu" id="thMenu" role="dialog" aria-label="Configurações da Montra" aria-modal="true" hidden>
+  <div class="thmenu-head"><div><strong>Configurações</strong><span>Personaliza a tua experiência</span></div><button class="thclose" id="thClose" type="button" aria-label="Fechar configurações">×</button></div>
+  <section class="thsection"><h2>Aparência</h2>
+    <label class="thlabel">Tema</label>
+    <div class="seg" id="thMode"><button type="button" data-mode="light" aria-pressed="false">☀️ Claro</button><button type="button" data-mode="dark" aria-pressed="false">🌙 Escuro</button><button type="button" data-mode="auto" aria-pressed="false">Auto</button></div>
+    <label class="thlabel">Cor de destaque</label>
+    <div class="sw" id="thAccent"><button type="button" data-accent="verde" aria-pressed="false"><i style="background:#0b5a3c"></i>Verde</button><button type="button" data-accent="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul</button><button type="button" data-accent="laranja" aria-pressed="false"><i style="background:#c2410c"></i>Laranja</button><button type="button" data-accent="roxo" aria-pressed="false"><i style="background:#6d28d9"></i>Roxo</button></div>
+  </section>
+  <section class="thsection"><h2>Leitura e acessibilidade</h2>
+    <label class="thlabel">Tamanho do texto</label>
+    <div class="seg" id="thText"><button type="button" data-text="normal" aria-pressed="false">Normal</button><button type="button" data-text="large" aria-pressed="false">Maior</button></div>
+    <button class="thoption" id="thMotion" type="button" aria-pressed="false"><span><strong>Reduzir animações</strong><small>Menos movimentos e transições na página</small></span><span class="thswitch" aria-hidden="true"></span></button>
+  </section>
+  <div class="thmenu-foot">As preferências ficam guardadas neste dispositivo.</div>
 </div>
 <script>
 (function(){
 "use strict";
-var K="montra-tema",d=document.documentElement,btn=document.getElementById("thBtn"),menu=document.getElementById("thMenu"),scrim=null;
-var st={mode:d.dataset.mode||"auto",accent:d.dataset.accent||"verde"};
+var K="montra-tema",d=document.documentElement,btn=document.getElementById("thBtn"),menu=document.getElementById("thMenu"),closeBtn=document.getElementById("thClose"),motionBtn=document.getElementById("thMotion"),scrim=null;
+var saved={};try{saved=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){}
+var st={mode:saved.mode||d.dataset.mode||"auto",accent:saved.accent||d.dataset.accent||"verde",text:saved.text||"normal",reduceMotion:!!saved.reduceMotion};
 var mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
 function apply(){
  var dark=st.mode==="dark"||(st.mode==="auto"&&mq&&mq.matches);
- d.dataset.mode=st.mode;d.dataset.theme=dark?"dark":"light";d.dataset.accent=st.accent;
+ d.dataset.mode=st.mode;d.dataset.theme=dark?"dark":"light";d.dataset.accent=st.accent;d.dataset.textSize=st.text;d.dataset.reduceMotion=st.reduceMotion?"true":"false";
  var m=document.querySelector('meta[name="theme-color"]');
  if(m)m.setAttribute("content",dark?"#0d1511":({verde:"#0b5a3c",azul:"#1d4ed8",laranja:"#c2410c",roxo:"#6d28d9"})[st.accent]||"#0b5a3c");
  menu.querySelectorAll("[data-mode]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===st.mode));});
  menu.querySelectorAll("[data-accent]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.accent===st.accent));});
+ menu.querySelectorAll("[data-text]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.text===st.text));});
+ motionBtn.setAttribute("aria-pressed",String(st.reduceMotion));
 }
 function open(v){
  menu.hidden=!v;btn.setAttribute("aria-expanded",String(v));
- if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);}
+ if(v){scrim=document.createElement("div");scrim.className="thscrim";scrim.addEventListener("click",function(){open(false);});document.body.appendChild(scrim);closeBtn.focus();}
  else if(scrim){scrim.remove();scrim=null;}
 }
 btn.addEventListener("click",function(){open(menu.hidden);});
+closeBtn.addEventListener("click",function(){open(false);btn.focus();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!menu.hidden){open(false);btn.focus();}});
 menu.addEventListener("click",function(e){
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.mode)st.mode=b.dataset.mode;
  if(b.dataset.accent)st.accent=b.dataset.accent;
+ if(b.dataset.text)st.text=b.dataset.text;
+ if(b===motionBtn)st.reduceMotion=!st.reduceMotion;
  save();apply();
 });
 if(mq){var ch=function(){if(st.mode==="auto")apply();};mq.addEventListener?mq.addEventListener("change",ch):mq.addListener(ch);}
@@ -929,6 +1183,103 @@ const emptyState = (t, p, extra) => () => h("div", { class: "state" },
 /* ---------- início: filtros ---------- */
 let cat = "", query = "", timer = null, homeList = null;
 
+const SAVED_SEARCH_KEY = "montra-pesquisas-guardadas";
+function readSavedSearches() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SAVED_SEARCH_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(x => x && typeof x === "object") : [];
+  } catch { return []; }
+}
+
+function renderSavedSearches() {
+  const section = $("savedSearches");
+  const list = $("savedSearchList");
+  if (!section || !list) return;
+  const saved = readSavedSearches();
+  section.hidden = !saved.length;
+  list.replaceChildren();
+  saved.forEach(item => {
+    const label = [item.query, item.category, item.min ? "desde " + money(item.min) : "", item.max ? "até " + money(item.max) : ""].filter(Boolean).join(" · ") || "Todos os anúncios";
+    const apply = h("button", {
+      class: "saved-search-open",
+      type: "button",
+      text: label,
+      onclick: () => {
+        query = item.query || "";
+        cat = item.category || "";
+        $("q").value = query;
+        $("pmin").value = item.min || "";
+        $("pmax").value = item.max || "";
+        $("sort").value = item.sort || "new";
+        drawChips();
+        refresh();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    const remove = h("button", {
+      class: "saved-search-remove",
+      type: "button",
+      text: "Remover",
+      "aria-label": "Remover pesquisa guardada",
+      onclick: () => {
+        localStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify(readSavedSearches().filter(x => x.id !== item.id)));
+        renderSavedSearches();
+        toast("Pesquisa removida.");
+      }
+    });
+    const badge = h("span", { class: "saved-search-count", hidden: true });
+    const row = h("div", { class: "saved-search-item" }, apply, badge, remove);
+    list.append(row);
+
+    if (db && item.savedAt) {
+      let matches = db.from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "approved")
+        .gt("created_at", item.savedAt);
+      if (item.category) matches = matches.eq("category", item.category);
+      if (item.min) matches = matches.gte("price_mzn", Number(item.min));
+      if (item.max) matches = matches.lte("price_mzn", Number(item.max));
+      const term = String(item.query || "").trim().replace(/[,()%*\\_]/g, " ").replace(/\\s+/g, " ");
+      if (term) matches = matches.or("name.ilike.%" + term + "%,description.ilike.%" + term + "%,seller_name.ilike.%" + term + "%");
+      matches.then(result => {
+        if (!row.isConnected || result.error || !result.count) return;
+        badge.textContent = result.count + (result.count === 1 ? " novo" : " novos");
+        badge.hidden = false;
+      }).catch(() => {});
+    }
+  });
+}
+
+function saveCurrentSearch() {
+  const item = {
+    id: String(Date.now()),
+    query: $("q").value.trim(),
+    category: cat,
+    min: $("pmin").value,
+    max: $("pmax").value,
+    sort: $("sort").value,
+    savedAt: new Date().toISOString()
+  };
+  if (!item.query && !item.category && !item.min && !item.max && item.sort === "new") {
+    toast("Define uma pesquisa ou filtro antes de guardar.");
+    return;
+  }
+  const saved = readSavedSearches();
+  const duplicate = saved.some(x =>
+    (x.query || "") === item.query && (x.category || "") === item.category &&
+    String(x.min || "") === item.min && String(x.max || "") === item.max &&
+    (x.sort || "new") === item.sort
+  );
+  if (duplicate) { toast("Esta pesquisa já está guardada."); return; }
+  try {
+    localStorage.setItem(SAVED_SEARCH_KEY, JSON.stringify([item, ...saved].slice(0, 8)));
+    renderSavedSearches();
+    toast("Pesquisa guardada neste dispositivo.");
+  } catch { toast("Não foi possível guardar a pesquisa neste dispositivo."); }
+}
+
+$("saveSearch").addEventListener("click", saveCurrentSearch);
+$("saveSearchHome").addEventListener("click", saveCurrentSearch);
 CATEGORIES.forEach(c => $("category").append(h("option", { value: c, text: c })));
 
 function drawChips() {
@@ -1062,6 +1413,53 @@ $("searchForm").addEventListener("submit", e => {
   $("q").blur();
   refresh();
 });
+
+
+async function drawForYou() {
+  const section = $("forYou");
+  const box = $("forYouList");
+  if (!section || !box || !db) return;
+
+  const seenIds = store.get("seen").slice(0, 12);
+  const favIds = store.get("fav").slice(0, 12);
+  const sourceIds = [...new Set([...seenIds, ...favIds])];
+  if (!sourceIds.length) { section.hidden = true; return; }
+
+  const source = await db.from("products")
+    .select("id,category")
+    .eq("status", "approved")
+    .in("id", sourceIds);
+  if (source.error || !source.data || !source.data.length) { section.hidden = true; return; }
+
+  const weights = new Map();
+  source.data.forEach(p => {
+    if (!p.category) return;
+    const weight = seenIds.includes(String(p.id)) ? 2 : 3;
+    weights.set(p.category, (weights.get(p.category) || 0) + weight);
+  });
+  const categories = [...weights.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => name);
+  if (!categories.length) { section.hidden = true; return; }
+
+  const result = await db.from("products")
+    .select(COLS)
+    .eq("status", "approved")
+    .in("category", categories)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (result.error || !result.data) { section.hidden = true; return; }
+
+  const excluded = new Set(sourceIds);
+  const recommendations = result.data
+    .filter(p => !excluded.has(String(p.id)))
+    .slice(0, 8);
+  if (!recommendations.length) { section.hidden = true; return; }
+
+  box.replaceChildren(...recommendations.map(card));
+  section.hidden = false;
+}
 
 async function drawSeen() {
   const ids = store.get("seen").slice(0, 10);
@@ -1224,6 +1622,30 @@ async function showProduct(id) {
       )
     )
   );
+
+  if (p.category && db) {
+    const relatedSection = h("section", { class: "related-products" },
+      h("div", { class: "listhead" },
+        h("h2", { text: "Também podes gostar" }),
+        h("span", { text: p.category })
+      )
+    );
+    const relatedBox = h("div");
+    relatedSection.append(relatedBox);
+    page.append(relatedSection);
+    mountList(
+      relatedBox,
+      (a, b) => db.from("products")
+        .select(COLS)
+        .eq("status", "approved")
+        .eq("category", p.category)
+        .neq("id", p.id)
+        .order("created_at", { ascending: false })
+        .range(a, b),
+      emptyState("Ainda não há alternativas", "Quando houver mais anúncios nesta categoria, vais encontrá-los aqui.", null),
+      null
+    );
+  }
 }
 
 function showSeller(key) {
@@ -1334,6 +1756,25 @@ function requestCard(r) {
       rel: "noopener noreferrer"
     }, icon("chat"), "Tenho este produto")
   );
+}
+
+function showHelp() {
+  const section = (title, body) => h("section", { class: "help-card" }, h("h2", { text: title }), h("p", { text: body }));
+  page.replaceChildren(
+    backLink(),
+    h("div", { class: "help-intro" }, h("span", { class: "explore-kicker", text: "CENTRO DE AJUDA" }), h("h1", { text: "Comprar e vender com mais confiança." }), h("p", { text: "Informações práticas para usar a Montra e manter as tuas transações mais seguras." })),
+    h("div", { class: "help-grid" },
+      section("Como comprar", "Encontra o anúncio, abre os detalhes e contacta o vendedor pelo WhatsApp. Combina um encontro num local público, verifica o produto antes de pagar e confirma todos os detalhes diretamente com o vendedor."),
+      section("Como vender", "Cria uma conta, publica fotografias reais, descreve o produto com clareza e indica um contacto válido. Os anúncios passam por revisão antes de ficarem visíveis."),
+      section("Evita burlas", "Não envies sinais nem pagamentos antecipados para reservar produtos. Não partilhes códigos de confirmação, palavras-passe ou dados bancários. Desconfia de ofertas demasiado boas e de pressão para pagar rapidamente."),
+      section("Problemas com um anúncio", "Usa a opção de denúncia disponível no anúncio quando encontrares informação enganosa, suspeita de fraude ou conteúdo inadequado. Inclui detalhes objetivos para ajudar a equipa a analisar."),
+      section("A Montra é intermediária", "A Montra ajuda a descobrir anúncios e a contactar vendedores. Confirma sempre a identidade da outra pessoa, o estado do produto, o preço e as condições antes de concluir uma compra.")
+    ),
+    h("div", { class: "help-contact" }, h("h2", { text: "Precisas de ajuda?" }), h("p", { text: "Fala com a equipa da Montra através do WhatsApp." }), h("a", { class: "btn", id: "helpWa", target: "_blank", rel: "noopener noreferrer", text: "Contactar a Montra" }))
+  );
+  const link = $("footWa");
+  const contact = $("helpWa");
+  if (link && link.href) contact.href = link.href;
 }
 
 function showRequests() {
@@ -2390,9 +2831,9 @@ function go() {
   route.fav = null;
   document.title = "Montra — Compra e venda na Beira";
 
-  $("viewHome").hidden = !!view;
+  $("viewHome").hidden = !!view && view !== "pesquisa";
   $("viewPub").hidden = view !== "anunciar";
-  $("viewPage").hidden = !["produto", "vendedor", "favoritos", "pedidos", "pedir", "entrar", "registo", "perfil", "recuperar", "nova-senha"].includes(view);
+  $("viewPage").hidden = !["produto", "vendedor", "favoritos", "pedidos", "pedir", "entrar", "registo", "perfil", "recuperar", "nova-senha", "ajuda"].includes(view);
 
   if (view === "anunciar") {
     $("done").hidden = true;
@@ -2405,6 +2846,10 @@ function go() {
     showProduct(parts[1]);
   } else if (view === "vendedor" && parts[1]) {
     showSeller(parts[1]);
+  } else if (view === "pesquisa") {
+    setTimeout(() => { const search = $("q"); if (search) { search.focus(); search.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 40);
+  } else if (view === "ajuda") {
+    showHelp();
   } else if (view === "favoritos") {
     showFavs();
   } else if (view === "pedidos") {
@@ -2426,8 +2871,17 @@ function go() {
     return;
   } else {
     drawSeen();
+    drawForYou();
   }
 
+  document.querySelectorAll(".mobile-dock a").forEach(a => {
+    const key = a.dataset.dock;
+    const active = (key === "explorar" && (!view || view === "pesquisa")) ||
+      (key === "favoritos" && view === "favoritos") ||
+      (key === "anunciar" && view === "anunciar") ||
+      (key === "perfil" && view === "perfil");
+    if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
   window.scrollTo(0, 0);
 }
 
@@ -2436,6 +2890,7 @@ window.addEventListener("hashchange", go);
 Promise.all([probe(), loadMe()]).then(() => {
   initPicker();
   drawChips();
+  renderSavedSearches();
   refresh();
   go();
 });
