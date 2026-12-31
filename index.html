@@ -2896,7 +2896,14 @@ Promise.all([probe(), loadMe()]).then(() => {
 });
 
 (function () {
-  if (/FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) {
+  // Capacitor runs inside Android WebView by design; do not show the
+  // unsupported in-app-browser warning for our own native application.
+  const isNativeCapacitor =
+    !!window.Capacitor?.isNativePlatform?.() ||
+    window.Capacitor?.getPlatform?.() === "android";
+
+  if (!isNativeCapacitor &&
+      /FBAN|FBAV|Instagram|MicroMessenger|TikTok|Line\/|; wv\)/i.test(navigator.userAgent)) {
     $("inapp").hidden = false;
   }
 
