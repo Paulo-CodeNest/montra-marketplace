@@ -25,4 +25,41 @@ for (const [folder, size] of densities) {
   await sharp(png).toFile(resolve(outputDir, 'ic_launcher_round.png'));
 }
 
-console.log('Montra launcher icons generated from favicon.svg for all Android densities.');
+// Android 8+ prefers adaptive icon XML over the density PNGs.
+// Supply explicit adaptive resources so the default Capacitor icon cannot win.
+const adaptiveDir = resolve(androidRes, 'mipmap-anydpi-v26');
+const drawableDir = resolve(androidRes, 'drawable-nodpi');
+await mkdir(adaptiveDir, { recursive: true });
+await mkdir(drawableDir, { recursive: true });
+
+const foreground = await sharp(svgPath)
+  .resize(432, 432, { fit: 'contain' })
+  .png()
+  .toBuffer();
+
+await sharp(foreground).toFile(resolve(drawableDir, 'montra_launcher_foreground.png'));
+
+const adaptiveIcon = (round = false) => `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/montra_launcher_background"/>
+    <foreground android:drawable="@drawable/montra_launcher_foreground"/>
+</adaptive-icon>
+`;
+
+await sharp({ create: { width: 1, height: 1, channels: 4, background: '#0b5a3c' } })
+  .png()
+  .toBuffer();
+
+const colorsDir = resolve(androidRes, 'values');
+await mkdir(colorsDir, { recursive: true });
+const { writeFile } = await import('node:fs/promises');
+await writeFile(resolve(colorsDir, 'montra_launcher.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="montra_launcher_background">#0b5a3c</color>
+</resources>
+`);
+
+await writeFile(resolve(adaptiveDir, 'ic_launcher.xml'), adaptiveIcon());
+await writeFile(resolve(adaptiveDir, 'ic_launcher_round.xml'), adaptiveIcon(true));
+
+console.log('Montra launcher icons generated for legacy and adaptive Android launchers.');
