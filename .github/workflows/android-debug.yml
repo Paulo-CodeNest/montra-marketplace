@@ -54,6 +54,9 @@ jobs:
       - name: Synchronize Capacitor
         run: npx cap sync android
 
+      - name: Apply Montra launcher icon
+        run: npm run mobile:icon
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
