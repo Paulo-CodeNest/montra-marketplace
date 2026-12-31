@@ -7,7 +7,8 @@
     "mobile:prepare": "node scripts/prepare-mobile.mjs",
     "mobile:add:android": "npm run mobile:prepare && cap add android",
     "mobile:sync": "npm run mobile:prepare && cap sync android",
-    "mobile:open": "cap open android"
+    "mobile:open": "cap open android",
+    "mobile:icon": "node scripts/generate-android-icon.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
@@ -15,6 +16,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.34.5",
     "typescript": "^5.9.3"
   }
 }
