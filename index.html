@@ -711,6 +711,10 @@ a{transition:color .16s ease}
  footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
 
+
+.android-download{margin:0 0 16px;background:#fff;color:var(--green);border:2px solid #fff;font-weight:700}
+.android-download:hover{background:#e4f0e9;color:#094a32}
+@media(min-width:700px){.android-download{margin-bottom:18px}}
 </style>
 </head>
 <body>
@@ -745,6 +749,7 @@ a{transition:color .16s ease}
   <section class="hero"><div class="wrap">
     <h1>Compra e vende na Beira.</h1>
     <p>Produtos e serviços de pessoas e lojas da cidade, num só lugar.</p>
+    <a class="btn android-download" href="https://github.com/Paulo-CodeNest/montra-marketplace/releases/download/android-beta/Montra-Android.apk" download>Descarregar aplicação Android</a>
     <div class="searchrow">
       <form class="searchbox" role="search" id="searchForm">
         <label for="q"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="vh">Pesquisar</span></label>
